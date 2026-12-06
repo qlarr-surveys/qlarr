@@ -1,0 +1,874 @@
+/* The Calculated fields view, drawn to the phase-3.3 design. */
+
+/* ====== Canvas ====== */
+
+.canvas {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 40px 40px 80px;
+  background: #eaecf4;
+  font-family: Rubik, sans-serif;
+  color: #1b2150;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.loading {
+  flex: 1;
+  padding-top: 100px;
+  text-align: center;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ====== Section card ====== */
+
+.section {
+  padding: 22px 24px;
+  background: #fff;
+  border: 1px solid #dce0ee;
+  border-radius: 12px;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sectionTitleWrap {
+  flex: 1;
+  min-width: 260px;
+}
+
+.sectionTitle {
+  display: inline;
+  margin: 0;
+  font:
+    600 18px/24px Rubik,
+    sans-serif;
+  color: #1b2150;
+}
+
+.sectionNote {
+  margin: 4px 0 0;
+  font:
+    400 14px/20px Rubik,
+    sans-serif;
+  color: #4c5474;
+}
+
+/* ====== Info tip ====== */
+
+.tip {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  margin-inline-start: 6px;
+}
+
+.tipBtn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #4c5474;
+  cursor: pointer;
+}
+
+.tipBtn:hover {
+  background: #eef0ff;
+  color: #3a46d8;
+}
+
+.tipBtn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #3a46d8;
+}
+
+.tipBubble {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-start: -6px;
+  z-index: 40;
+  width: 280px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #1b2150;
+  color: #fff;
+  font:
+    400 13px/19px Rubik,
+    sans-serif;
+  text-align: start;
+  box-shadow: 0 8px 22px rgba(20, 24, 52, 0.22);
+}
+
+/* ====== Buttons ====== */
+
+.ghostBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font:
+    600 14px Rubik,
+    sans-serif;
+  color: #1b2559;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ghostBtn:hover:not(:disabled) {
+  background: #eef0ff;
+}
+
+.ghostBtn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #3a46d8;
+}
+
+.ghostBtn:disabled {
+  color: #9aa0b8;
+  cursor: default;
+}
+
+.runBtn,
+.outlineBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #1b2559;
+  font:
+    600 14px Rubik,
+    sans-serif;
+  color: #fff;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.runBtn:hover:not(:disabled),
+.outlineBtn:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.runBtn:focus-visible,
+.outlineBtn:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px #3a46d8;
+}
+
+.runBtn:disabled {
+  background: #b4b9d0;
+  cursor: not-allowed;
+}
+
+/* Test and Compute sit beside Save, so they carry less weight than it. */
+.outlineBtn {
+  border: 1px solid #cfd5e8;
+  background: #fff;
+  color: #1b2150;
+}
+
+.outlineBtn:hover:not(:disabled) {
+  filter: none;
+  background: #f4f6fc;
+}
+
+.outlineBtn:disabled {
+  border-color: #e1e4ee;
+  background: #fff;
+  color: #9aa0b8;
+  cursor: not-allowed;
+}
+
+.iconBtn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #4c5474;
+  cursor: pointer;
+}
+
+.iconBtn:hover {
+  background: #fdf1f0;
+  color: #b3261e;
+}
+
+.iconBtn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #3a46d8;
+}
+
+.spinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* ====== Notices ====== */
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font:
+    500 13px/18px Rubik,
+    sans-serif;
+}
+
+.noticeIcon {
+  flex: none;
+  display: inline-flex;
+}
+
+.noticeText {
+  flex: 1;
+  min-width: 200px;
+}
+
+.noticeInfo {
+  background: #eef0ff;
+  color: #2b34a8;
+}
+
+.noticeWarning {
+  background: #fffaeb;
+  color: #93370d;
+}
+
+.noticeError {
+  background: #fef3f2;
+  color: #b42318;
+}
+
+/* A button inside a notice, in the notice's own colour. */
+.noticeBtn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font:
+    600 13px Rubik,
+    sans-serif;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.noticeBtn:hover:not(:disabled) {
+  background: rgba(27, 33, 80, 0.07);
+}
+
+.noticeBtn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px currentColor;
+}
+
+.noticeBtn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* ====== Calculations list ====== */
+
+.emptyBox {
+  margin-top: 16px;
+  padding: 22px;
+  border: 1.5px dashed #cfd5e8;
+  border-radius: 10px;
+  text-align: center;
+  font:
+    400 14px/20px Rubik,
+    sans-serif;
+  color: #4c5474;
+}
+
+.list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e6e8f1;
+  border-radius: 10px;
+  background: #fff;
+  scroll-margin-top: 16px;
+}
+
+.rowInvalid {
+  border-color: #f3c9c4;
+}
+
+.rowNum {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #eef0ff;
+  font:
+    600 13px Rubik,
+    sans-serif;
+  color: #2b34a8;
+}
+
+.rowFields {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 6px;
+  font:
+    600 13px/18px Rubik,
+    sans-serif;
+  color: #1b2150;
+}
+
+.fieldHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.counter {
+  margin-inline-start: auto;
+  font:
+    500 12px Rubik,
+    sans-serif;
+  color: #4c5474;
+}
+
+.counterNear {
+  color: #93370d;
+}
+
+.counterOver {
+  color: #b42318;
+}
+
+.input {
+  width: 100%;
+  max-width: 360px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid #cfd5e8;
+  border-radius: 8px;
+  background: #fff;
+  font:
+    500 14px Rubik,
+    sans-serif;
+  color: #1b2150;
+  box-sizing: border-box;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  border: 1.5px solid #cfd5e8;
+  border-radius: 8px;
+  background: #fbfbfe;
+  font:
+    500 13.5px/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  color: #1b2150;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: #3a46d8;
+  background: #fff;
+  box-shadow: 0 0 0 3px #e3e6ff;
+}
+
+.inputInvalid,
+.textareaInvalid {
+  border-color: #b42318;
+}
+
+.hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 6px 0 0;
+  font:
+    400 12.5px/17px Rubik,
+    sans-serif;
+  color: #4c5474;
+}
+
+.hintError {
+  color: #b42318;
+}
+
+.hintIcon {
+  flex: none;
+  margin-top: 1px;
+}
+
+.snippet {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #fef3f2;
+  font:
+    500 12.5px/18px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  color: #b42318;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.footerNote {
+  font:
+    400 12.5px Rubik,
+    sans-serif;
+  color: #4c5474;
+}
+
+.footerActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+
+.statusRow {
+  margin-top: 10px;
+  font:
+    400 13px/18px Rubik,
+    sans-serif;
+  color: #4c5474;
+}
+
+/* Nothing to report: no empty group for a screen reader to land on. */
+.statusRow:empty {
+  display: none;
+}
+
+/* ====== Test results table ====== */
+
+.tableWrap {
+  margin-top: 12px;
+  overflow-x: auto;
+  border: 1px solid #e6e8f1;
+  border-radius: 10px;
+}
+
+.table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+}
+
+.tableHead {
+  background: #f7f8fb;
+}
+
+.th {
+  padding: 8px 10px;
+  text-align: start;
+  font:
+    600 12.5px Rubik,
+    sans-serif;
+  color: #4c5474;
+  border-bottom: 1px solid #dfe2ef;
+}
+
+.rowHead {
+  padding: 8px 10px;
+  vertical-align: top;
+  border-bottom: 1px solid #eef0f6;
+  font:
+    500 13px/18px Rubik,
+    sans-serif;
+  color: #1b2150;
+  white-space: nowrap;
+  text-align: start;
+}
+
+.rowHeadNote {
+  display: block;
+  font:
+    400 12px Rubik,
+    sans-serif;
+  color: #4c5474;
+}
+
+.cell {
+  padding: 8px 10px;
+  vertical-align: top;
+  border-bottom: 1px solid #eef0f6;
+  font:
+    400 13px/18px Rubik,
+    sans-serif;
+  color: #1b2150;
+}
+
+.value {
+  font:
+    500 13px/18px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  word-break: break-word;
+}
+
+.noValue {
+  font-style: italic;
+  color: #4c5474;
+}
+
+.cellError {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #b42318;
+}
+
+.cellErrorIcon {
+  display: inline-flex;
+  margin-top: 1px;
+}
+
+.cellErrorLabel {
+  font-weight: 600;
+}
+
+/* ====== Help drawer ====== */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.scrimBack {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: rgba(20, 24, 52, 0.38);
+}
+
+.drawer {
+  position: relative;
+  width: min(560px, 100vw);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  box-shadow: -12px 0 32px rgba(20, 24, 52, 0.18);
+  font-family: Rubik, sans-serif;
+  color: #1b2150;
+}
+
+.drawer:focus {
+  outline: none;
+}
+
+[dir="rtl"] .drawer {
+  box-shadow: 12px 0 32px rgba(20, 24, 52, 0.18);
+}
+
+.drawerHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px 14px 24px;
+  border-bottom: 1px solid #e6e8f1;
+}
+
+.drawerTitle {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font:
+    600 18px/24px Rubik,
+    sans-serif;
+  color: #1b2150;
+}
+
+.drawerClose {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #4c5474;
+  cursor: pointer;
+}
+
+.drawerClose:hover {
+  background: #f3f4fa;
+  color: #1b2150;
+}
+
+.drawerClose:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #3a46d8;
+}
+
+.toc {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 24px;
+  border-bottom: 1px solid #e6e8f1;
+}
+
+.tocChip {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 15px;
+  background: #f3f4fa;
+  font:
+    500 12.5px Rubik,
+    sans-serif;
+  color: #1b2150;
+  cursor: pointer;
+}
+
+.tocChip:hover {
+  background: #eef0ff;
+  color: #2b34a8;
+}
+
+.tocChip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #3a46d8;
+}
+
+.drawerBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 24px 40px;
+}
+
+.drawerText {
+  margin: 16px 0 0;
+  font:
+    400 13.5px/20px Rubik,
+    sans-serif;
+  color: #33384f;
+}
+
+.drawerMuted {
+  color: #4c5474;
+}
+
+.drawerHeading {
+  margin: 24px 0 8px;
+  font:
+    600 15px/20px Rubik,
+    sans-serif;
+  color: #1b2150;
+  scroll-margin-top: 8px;
+}
+
+.drawerSubheading {
+  margin: 14px 0 0;
+  font:
+    600 13.5px/20px Rubik,
+    sans-serif;
+  color: #1b2150;
+}
+
+.code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #f1f2f7;
+  font:
+    500 12.5px/20px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  color: #1b2150;
+  overflow-wrap: anywhere;
+}
+
+.codeBlock {
+  display: block;
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #f1f2f7;
+  font:
+    500 12.5px/19px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  color: #1b2150;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.drawerTable {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+
+.drawerTh {
+  padding: 8px 10px;
+  text-align: start;
+  font:
+    600 12.5px Rubik,
+    sans-serif;
+  color: #4c5474;
+  border-bottom: 1px solid #dfe2ef;
+}
+
+.drawerTd {
+  padding: 8px 10px;
+  vertical-align: top;
+  border-bottom: 1px solid #eef0f6;
+  font:
+    400 13px/18px Rubik,
+    sans-serif;
+  color: #1b2150;
+}
+
+.drawerTdMuted {
+  color: #4c5474;
+}
+
+.drawerNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fffaeb;
+  font:
+    500 13px/18px Rubik,
+    sans-serif;
+  color: #93370d;
+}
+
+/* The console goes down to 768px wide. */
+@media (max-width: 768px) {
+  .canvas {
+    padding: 24px 16px 60px;
+  }
+
+  .row {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .rowNum {
+    display: none;
+  }
+}

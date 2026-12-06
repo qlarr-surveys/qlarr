@@ -1,21 +1,8 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Alert,
-  Box,
-  Divider,
-  Drawer,
-  IconButton,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Typography,
-} from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+import { TriangleAlert, X } from "lucide-react";
 import { NAMESPACES } from "~/hooks/useNamespaceLoader";
+import styles from "./CalculationsSurvey.module.css";
 
 // The rules below follow the expression validator (@qlarr/survey-engine-script)
 // and the calculation engine. Every example has been checked against both.
@@ -80,36 +67,30 @@ const EXAMPLES = [
   { key: "ex_range", code: '({"min": Math.min(Qa.value, Qb.value), "max": Math.max(Qa.value, Qb.value)})' },
 ];
 
-function Code({ children, block }) {
-  return (
-    <Box
-      component={block ? "pre" : "code"}
-      sx={{
-        fontFamily: "monospace",
-        fontSize: 13,
-        backgroundColor: "grey.100",
-        borderRadius: 0.5,
-        px: 0.75,
-        py: block ? 0.75 : 0.25,
-        m: 0,
-        whiteSpace: block ? "pre-wrap" : "normal",
-        wordBreak: "break-word",
-        display: block ? "block" : "inline",
-      }}
-    >
-      {children}
-    </Box>
-  );
-}
+/**
+ * The sections, in the order they appear, for the chips under the title.
+ * The chips carry their own short labels; the headings' own titles are
+ * sentences, too long to sit in a row of chips.
+ */
+const SECTIONS = [
+  { id: "references", chip: "toc_references" },
+  { id: "types", chip: "toc_types" },
+  { id: "results", chip: "toc_results" },
+  { id: "rules", chip: "toc_rules" },
+  { id: "functions", chip: "toc_functions" },
+  { id: "pitfalls", chip: "toc_pitfalls" },
+  { id: "examples", chip: "toc_examples" },
+];
 
-function Section({ title, children }) {
-  return (
-    <Box>
-      <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>
-        {title}
-      </Typography>
-      <Stack spacing={1.25}>{children}</Stack>
-    </Box>
+function Code({ children, block }) {
+  return block ? (
+    <code dir="ltr" className={styles.codeBlock}>
+      {children}
+    </code>
+  ) : (
+    <code dir="ltr" className={styles.code}>
+      {children}
+    </code>
   );
 }
 
@@ -117,134 +98,206 @@ function Section({ title, children }) {
 function ExpressionHelp({ open, onClose }) {
   const { t } = useTranslation(NAMESPACES.MANAGE);
   const h = (key, options) => t(`calculations.help.${key}`, options);
+  const panel = useRef(null);
+  const closeButton = useRef(null);
+
+  // The panel takes focus when it opens, and gives it back on close.
+  useEffect(() => {
+    if (!open) return undefined;
+    const previous = document.activeElement;
+    closeButton.current?.focus();
+    return () => {
+      if (previous instanceof HTMLElement) previous.focus();
+    };
+  }, [open]);
+
+  if (!open) return null;
+
+  // Escape closes; Tab stays inside the panel.
+  const onKeyDown = (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onClose();
+      return;
+    }
+    if (event.key !== "Tab" || !panel.current) return;
+    const focusable = panel.current.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  const goTo = (id) => {
+    panel.current
+      ?.querySelector(`#calculations-help-${id}`)
+      ?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
 
   return (
-    <Drawer
-      anchor="right"
-      open={open}
-      onClose={onClose}
-      PaperProps={{ sx: { width: { xs: "100%", md: 640 } } }}
-    >
-      <Stack
-        direction="row"
-        alignItems="center"
-        sx={{ px: 3, py: 2, borderBottom: 1, borderColor: "divider" }}
+    <div className={styles.scrim}>
+      <button
+        type="button"
+        className={styles.scrimBack}
+        aria-label={h("close")}
+        onClick={onClose}
+      />
+      <aside
+        ref={panel}
+        id="calculations-help"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="calculations-help-title"
+        tabIndex={-1}
+        className={styles.drawer}
+        onKeyDown={onKeyDown}
       >
-        <Typography variant="h6" sx={{ flex: 1 }}>
-          {h("title")}
-        </Typography>
-        <IconButton onClick={onClose} aria-label={h("close")}>
-          <CloseIcon />
-        </IconButton>
-      </Stack>
+        <div className={styles.drawerHead}>
+          <h2 id="calculations-help-title" className={styles.drawerTitle}>
+            {h("title")}
+          </h2>
+          <button
+            ref={closeButton}
+            type="button"
+            className={styles.drawerClose}
+            aria-label={h("close")}
+            title={h("close")}
+            onClick={onClose}
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
 
-      <Stack spacing={3} sx={{ p: 3, overflowY: "auto" }}>
-        <Stack spacing={1}>
-          <Typography variant="body2">{h("intro")}</Typography>
-          <Typography variant="body2" color="text.secondary">
+        <nav className={styles.toc} aria-label={h("title")}>
+          {SECTIONS.map(({ id, chip }) => (
+            <button
+              key={id}
+              type="button"
+              className={styles.tocChip}
+              onClick={() => goTo(id)}
+            >
+              {h(chip)}
+            </button>
+          ))}
+        </nav>
+
+        <div className={styles.drawerBody}>
+          <p className={styles.drawerText}>{h("intro")}</p>
+          <p className={`${styles.drawerText} ${styles.drawerMuted}`}>
             {h("test_hint")}
-          </Typography>
-          <Alert severity="warning">{t("calculations.design_warning")}</Alert>
-        </Stack>
+          </p>
+          <p className={styles.drawerNotice} role="note">
+            <span aria-hidden="true" className={styles.noticeIcon}>
+              <TriangleAlert size={16} />
+            </span>
+            <span>{t("calculations.design_warning")}</span>
+          </p>
 
-        <Section title={h("references_title")}>
+          <h3 id="calculations-help-references" className={styles.drawerHeading}>
+            {h("references_title")}
+          </h3>
           {REFERENCES.map(({ code, key }) => (
-            <Box key={key}>
-              <Code>{code}</Code>
-              <Typography variant="body2" sx={{ mt: 0.5 }}>
-                {h(key)}
-              </Typography>
-            </Box>
+            <p key={key} className={styles.drawerText}>
+              <Code>{code}</Code> — {h(key)}
+            </p>
           ))}
-          <Typography variant="body2" color="text.secondary">
+          <p className={`${styles.drawerText} ${styles.drawerMuted}`}>
             {h("ref_unanswered")}
-          </Typography>
-        </Section>
+          </p>
 
-        <Section title={h("types_title")}>
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>{h("type_col_question")}</TableCell>
-                <TableCell>{h("type_col_value")}</TableCell>
-                <TableCell>{h("type_col_example")}</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
+          <h3 id="calculations-help-types" className={styles.drawerHeading}>
+            {h("types_title")}
+          </h3>
+          <table className={styles.drawerTable}>
+            <thead>
+              <tr>
+                <th scope="col" className={styles.drawerTh}>
+                  {h("type_col_question")}
+                </th>
+                <th scope="col" className={styles.drawerTh}>
+                  {h("type_col_value")}
+                </th>
+                <th scope="col" className={styles.drawerTh}>
+                  {h("type_col_example")}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
               {TYPES.map(({ key, example }) => (
-                <TableRow key={key}>
-                  <TableCell sx={{ verticalAlign: "top" }}>{h(`${key}_question`)}</TableCell>
-                  <TableCell sx={{ verticalAlign: "top" }}>{h(`${key}_value`)}</TableCell>
-                  <TableCell sx={{ verticalAlign: "top" }}>
+                <tr key={key}>
+                  <td className={styles.drawerTd}>{h(`${key}_question`)}</td>
+                  <td className={`${styles.drawerTd} ${styles.drawerTdMuted}`}>
+                    {h(`${key}_value`)}
+                  </td>
+                  <td className={styles.drawerTd}>
                     <Code>{example}</Code>
-                  </TableCell>
-                </TableRow>
+                  </td>
+                </tr>
               ))}
-            </TableBody>
-          </Table>
-        </Section>
+            </tbody>
+          </table>
 
-        <Section title={h("results_title")}>
+          <h3 id="calculations-help-results" className={styles.drawerHeading}>
+            {h("results_title")}
+          </h3>
           {["res_value", "res_empty", "res_error"].map((key) => (
-            <Typography key={key} variant="body2">
+            <p key={key} className={styles.drawerText}>
               {h(key)}
-            </Typography>
+            </p>
           ))}
-        </Section>
 
-        <Section title={h("rules_title")}>
+          <h3 id="calculations-help-rules" className={styles.drawerHeading}>
+            {h("rules_title")}
+          </h3>
           {RULES.map(({ key, example }) => (
-            <Box key={key}>
-              <Typography variant="body2">{h(key)}</Typography>
-              {example && (
-                <Box sx={{ mt: 0.5 }}>
-                  <Code block>{example}</Code>
-                </Box>
-              )}
-            </Box>
-          ))}
-        </Section>
-
-        <Section title={h("functions_title")}>
-          {FUNCTIONS.map(({ key, code }) => (
-            <Box key={key}>
-              <Typography variant="body2" fontWeight={600}>
-                {h(key)}
-              </Typography>
-              <Box sx={{ mt: 0.5 }}>
-                <Code block>{code}</Code>
-              </Box>
-            </Box>
-          ))}
-        </Section>
-
-        <Section title={h("pitfalls_title")}>
-          {PITFALLS.map((key) => (
-            <Typography key={key} variant="body2">
+            <p key={key} className={styles.drawerText}>
               {h(key)}
-            </Typography>
+              {example && <Code block>{example}</Code>}
+            </p>
           ))}
-        </Section>
 
-        <Divider />
+          <h3 id="calculations-help-functions" className={styles.drawerHeading}>
+            {h("functions_title")}
+          </h3>
+          {FUNCTIONS.map(({ key, code }) => (
+            <div key={key}>
+              <p className={styles.drawerSubheading}>{h(key)}</p>
+              <Code block>{code}</Code>
+            </div>
+          ))}
 
-        <Section title={h("examples_title")}>
-          <Typography variant="body2" color="text.secondary">
+          <h3 id="calculations-help-pitfalls" className={styles.drawerHeading}>
+            {h("pitfalls_title")}
+          </h3>
+          {PITFALLS.map((key) => (
+            <p key={key} className={styles.drawerText}>
+              {h(key)}
+            </p>
+          ))}
+
+          <h3 id="calculations-help-examples" className={styles.drawerHeading}>
+            {h("examples_title")}
+          </h3>
+          <p className={`${styles.drawerText} ${styles.drawerMuted}`}>
             {h("examples_note")}
-          </Typography>
+          </p>
           {EXAMPLES.map(({ key, code }) => (
-            <Box key={key}>
-              <Typography variant="body2" fontWeight={600}>
-                {h(key)}
-              </Typography>
-              <Box sx={{ mt: 0.5 }}>
-                <Code block>{code}</Code>
-              </Box>
-            </Box>
+            <div key={key}>
+              <p className={styles.drawerSubheading}>{h(key)}</p>
+              <Code block>{code}</Code>
+            </div>
           ))}
-        </Section>
-      </Stack>
-    </Drawer>
+        </div>
+      </aside>
+    </div>
   );
 }
 
