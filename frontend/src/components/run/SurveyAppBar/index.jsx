@@ -20,7 +20,7 @@ import { LoadingButton } from "@mui/lab";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACES } from "~/hooks/useNamespaceLoader";
-import { getValues } from "~/state/runState";
+import { getValues, uploadInProgress } from "~/state/runState";
 import { useService } from "~/hooks/use-service";
 import { routes } from "~/routes";
 import { FRONT_END_HOST, PROTOCOL } from "~/constants/networking";
@@ -46,6 +46,8 @@ function SurveyAppBar({ toggleDrawer, preview }) {
 
   // A single-question preview has no response: nothing to jump around or save.
   const singleQuestion = useSelector((state) => state.runState.singleQuestion);
+
+  const uploading = useSelector(uploadInProgress);
 
   const theme = useTheme();
 
@@ -118,6 +120,7 @@ function SurveyAppBar({ toggleDrawer, preview }) {
             <Button
               variant="contained"
               size="small"
+              disabled={uploading}
               onClick={() => setSaveOpen(true)}
               sx={{ minWidth: "fit-content", whiteSpace: "nowrap" }}
             >
