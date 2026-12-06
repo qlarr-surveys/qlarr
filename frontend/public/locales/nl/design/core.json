@@ -633,6 +633,7 @@
   "repeat_source_placeholder": "Kies een bronvraag",
   "repeat_count": "Aantal herhalingen",
   "repeat_no_source": "Dit heeft geen effect omdat er geen bronvraag is geselecteerd.",
+  "repeat_removes_show_when": "Als je dit herhaalbaar maakt, wordt de regel 'Tonen wanneer' verwijderd, omdat een herhaalbaar onderdeel wordt getoond op basis van de herhalingsbron.",
   "repeat_max": "Max. herhalingen",
   "repeat_include_other": "'Overig' opnemen",
   "repeat_summary_constant": "Herhaalt {{count}} keer.",

@@ -633,6 +633,7 @@
   "repeat_source_placeholder": "Choose a source question",
   "repeat_count": "Number of repeats",
   "repeat_no_source": "This has no effect since no source question is selected.",
+  "repeat_removes_show_when": "Making this repeatable removes its Show when rule, because a repeatable is shown according to its repeat source.",
   "repeat_max": "Max repeats",
   "repeat_include_other": "Include 'Other'",
   "repeat_summary_constant": "Repeats {{count}} times.",
