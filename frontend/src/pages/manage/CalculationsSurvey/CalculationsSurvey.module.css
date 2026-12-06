@@ -663,6 +663,10 @@
   color: #1b2150;
 }
 
+.drawer:focus {
+  outline: none;
+}
+
 [dir="rtl"] .drawer {
   box-shadow: 12px 0 32px rgba(20, 24, 52, 0.18);
 }

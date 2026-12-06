@@ -156,6 +156,7 @@ function ExpressionHelp({ open, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="calculations-help-title"
+        tabIndex={-1}
         className={styles.drawer}
         onKeyDown={onKeyDown}
       >

@@ -469,6 +469,7 @@
     "test_title": "Test results",
     "test_intro": "Check what each calculation returns before computing it for every response.",
     "test_intro_done": "Results on the {{count}} most recent responses, tested at {{time}}.",
+    "test_intro_done_one": "Results on the most recent response, tested at {{time}}.",
     "test_stale": "Calculations changed since this test. Run Test again to see current results.",
     "test_empty": "Select Test to see the results of your calculations on the 10 most recent responses.",
     "test_caption": "Calculation results for the {{count}} most recent responses",

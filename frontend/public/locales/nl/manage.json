@@ -469,6 +469,7 @@
     "test_title": "Testresultaten",
     "test_intro": "Controleer wat elke berekening teruggeeft voordat je die voor elke respons berekent.",
     "test_intro_done": "Resultaten van de {{count}} meest recente responsen, getest om {{time}}.",
+    "test_intro_done_one": "Resultaten van de meest recente respons, getest om {{time}}.",
     "test_stale": "De berekeningen zijn sinds deze test gewijzigd. Test opnieuw om de huidige resultaten te zien.",
     "test_empty": "Kies Testen om de resultaten van je berekeningen op de 10 meest recente responsen te zien.",
     "test_caption": "Berekeningsresultaten voor de {{count}} meest recente responsen",

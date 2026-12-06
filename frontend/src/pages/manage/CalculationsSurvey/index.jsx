@@ -72,8 +72,8 @@ function sampleCell(calculation, row) {
 }
 
 /** The time a Test ran, for the line above its table. */
-const formatTime = (date) =>
-  date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const formatTime = (date, language) =>
+  date.toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" });
 
 /** A coloured line of status, the one shape every banner in this view takes. */
 function Notice({ tone = "info", icon, children, actions, role }) {
@@ -147,7 +147,7 @@ function RunButton({ icon, busy, className, children, ...rest }) {
  * results and cancels a Compute in progress.
  */
 function CalculationsSurvey({ onDirtyChange }) {
-  const { t } = useTranslation(NAMESPACES.MANAGE);
+  const { t, i18n } = useTranslation(NAMESPACES.MANAGE);
   const surveyService = useService("survey");
   const { surveyId } = useParams();
 
@@ -268,7 +268,6 @@ function CalculationsSurvey({ onDirtyChange }) {
 
   const save = (values) => {
     setBusy("save");
-    setSample(null);
     surveyService
       .saveCalculations(
         surveyId,
@@ -279,7 +278,10 @@ function CalculationsSurvey({ onDirtyChange }) {
         })),
         state.revision
       )
-      .then((next) => applyState(next, { resetForm: true }))
+      .then((next) => {
+        setSample(null);
+        applyState(next, { resetForm: true });
+      })
       .catch(handleError)
       .finally(() => setBusy(null));
   };
@@ -580,11 +582,11 @@ function CalculationsSurvey({ onDirtyChange }) {
             {t("calculations.test_title", "Test results")}
           </h2>
           <p className={styles.sectionNote}>
-            {sample
+            {sample?.rows.length
               ? t(
                   "calculations.test_intro_done",
                   "Results on the {{count}} most recent responses, tested at {{time}}.",
-                  { count: sample.rows.length, time: formatTime(sample.at) }
+                  { count: sample.rows.length, time: formatTime(sample.at, i18n.language) }
                 )
               : t(
                   "calculations.test_intro",

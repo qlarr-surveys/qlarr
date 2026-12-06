@@ -469,6 +469,7 @@
     "test_title": "Resultados do teste",
     "test_intro": "Confira o que cada cálculo devolve antes de calculá-lo para todas as respostas.",
     "test_intro_done": "Resultados nas {{count}} respostas mais recentes, testados às {{time}}.",
+    "test_intro_done_one": "Resultados na resposta mais recente, testados às {{time}}.",
     "test_stale": "Os cálculos mudaram desde este teste. Execute o teste novamente para ver os resultados atuais.",
     "test_empty": "Selecione Testar para ver os resultados dos seus cálculos nas 10 respostas mais recentes.",
     "test_caption": "Resultados dos cálculos para as {{count}} respostas mais recentes",

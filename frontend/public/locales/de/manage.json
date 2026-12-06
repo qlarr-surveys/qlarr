@@ -507,6 +507,7 @@
     "test_title": "Testergebnisse",
     "test_intro": "Prüfen Sie, was jede Berechnung zurückgibt, bevor Sie sie für jede Antwort berechnen.",
     "test_intro_done": "Ergebnisse für die {{count}} neuesten Antworten, getestet um {{time}}.",
+    "test_intro_done_one": "Ergebnisse für die neueste Antwort, getestet um {{time}}.",
     "test_stale": "Die Berechnungen haben sich seit diesem Test geändert. Testen Sie erneut, um die aktuellen Ergebnisse zu sehen.",
     "test_empty": "Wählen Sie „Testen“, um die Ergebnisse Ihrer Berechnungen für die 10 neuesten Antworten zu sehen.",
     "test_caption": "Berechnungsergebnisse für die {{count}} neuesten Antworten",
