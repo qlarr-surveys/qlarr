@@ -26,6 +26,8 @@ import {
   StatusesField,
   rangeAndStatusesSchema,
   responseIndexBounds,
+  readSavedOptions,
+  writeSavedOptions,
 } from "~/components/manage/ResponsesFilterFields";
 
 const DEFAULT_VALUES = {
@@ -58,6 +60,7 @@ export default function ResponsesDownload({
   currentTo = 1,
 }) {
   const { surveyId } = useParams();
+  const optionsKey = `responses_download_options_${surveyId}`;
   const surveyService = useService("survey");
 
   const [loading, setLoading] = useState(false);
@@ -78,11 +81,18 @@ export default function ResponsesDownload({
 
   useEffect(() => {
     if (open) {
-      reset({ ...DEFAULT_VALUES, from: currentFrom, to: currentTo });
+      reset(
+        readSavedOptions(optionsKey, {
+          ...DEFAULT_VALUES,
+          from: currentFrom,
+          to: currentTo,
+        })
+      );
     }
-  }, [open, currentFrom, currentTo, reset]);
+  }, [open, currentFrom, currentTo, reset, optionsKey]);
 
   const onSubmit = handleSubmit(async (data) => {
+    writeSavedOptions(optionsKey, data);
     setLoading(true);
     try {
       const downloaded = await downloadResponseFilesZip(

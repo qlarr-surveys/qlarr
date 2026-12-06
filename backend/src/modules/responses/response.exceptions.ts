@@ -27,7 +27,7 @@ export class FileTooBigException extends HttpException {
   }
 }
 
-/** Bulk file export exceeds the 200MB cap. 413. */
+/** Bulk file export exceeds the 500MB cap. 413. */
 export class SizeLimitExceededException extends HttpException {
   constructor() {
     super(

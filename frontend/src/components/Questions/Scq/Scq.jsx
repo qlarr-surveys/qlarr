@@ -36,6 +36,7 @@ function SCQ(props) {
   return (
     <FormControl component="fieldset">
       <RadioGroup
+        sx={{ pt: "8px", gap: "12px" }}
         name={props.component.qualifiedCode}
         value={state.value}
         onChange={handleChange}
@@ -70,7 +71,8 @@ function ScqChoice(props) {
     <FormControlLabel
       data-code={props.Choice.code}
       key={props.Choice.qualifiedCode}
-      control={<Radio />}
+      sx={{ alignItems: "flex-start" }}
+      control={<Radio sx={{ py: 0 }} />}
       label={
         <Content
           elementCode={props.Choice.qualifiedCode}
@@ -158,7 +160,7 @@ function ScqChoiceOther(props) {
             }
           }
         `}
-        control={<Radio inputProps={{ "aria-label": props.Choice.content?.label }} />}
+        control={<Radio sx={{ py: 0 }} inputProps={{ "aria-label": props.Choice.content?.label }} />}
         label={
           <TextField
             variant="outlined"

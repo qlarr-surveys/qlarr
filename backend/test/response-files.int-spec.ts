@@ -103,15 +103,15 @@ describe('Response file ops + bulk download', () => {
     await addResponse(
       R_BIG,
       SURVEY_BIG,
-      '{"q1.value":{"filename":"huge.mp4","stored_filename":"stored-2","size":314572800,"type":"video/mp4"}}',
+      '{"q1.value":{"filename":"huge.mp4","stored_filename":"stored-2","size":629145600,"type":"video/mp4"}}',
     );
-    // A PREVIEW response on SURVEY carrying a 300MB file: must be excluded from
-    // both the bulk ZIP (data leak) and the 200MB cap (a preview must not 413 a
+    // A PREVIEW response on SURVEY carrying a 600MB file: must be excluded from
+    // both the bulk ZIP (data leak) and the 500MB cap (a preview must not 413 a
     // legitimate export). Its index interleaves with real responses.
     await addResponse(
       R_PREVIEW,
       SURVEY,
-      '{"q1.value":{"filename":"internal-test.pdf","stored_filename":"stored-preview","size":314572800,"type":"application/pdf"}}',
+      '{"q1.value":{"filename":"internal-test.pdf","stored_filename":"stored-preview","size":629145600,"type":"application/pdf"}}',
       true,
     );
     await addResponse(R_ENDED, SURVEY_ENDED, '{}');
@@ -187,14 +187,14 @@ describe('Response file ops + bulk download', () => {
         .expect(204);
     });
 
-    it('rejects an export over the 200MB cap with 413', () =>
+    it('rejects an export over the 500MB cap with 413', () =>
       request(server())
         .get(`/survey/${SURVEY_BIG}/response/files/download/0/999999`)
         .set('Authorization', SUPER)
         .expect(413));
 
-    it('excludes PREVIEW responses from the ZIP and the 200MB cap', async () => {
-      // SURVEY has a real 100-byte file (R_FILE) and a 300MB preview file
+    it('excludes PREVIEW responses from the ZIP and the 500MB cap', async () => {
+      // SURVEY has a real 100-byte file (R_FILE) and a 600MB preview file
       // (R_PREVIEW). If previews leaked in, the cap would 413; they don't, so
       // this succeeds and only the real file is fetched.
       await request(server())

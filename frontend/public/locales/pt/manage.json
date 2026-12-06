@@ -264,7 +264,7 @@
     "autocomplete_malformed_input": "Entrada Malformada: O arquivo deve ser um array JSON contendo apenas strings",
     "hierarchical_autocomplete_malformed_input": "Entrada inválida: o CSV deve ter uma coluna por nível e por idioma (cabeçalhos como “Country (en)”); o grupo de idioma de cada linha totalmente preenchido ou vazio, com caminhos únicos por idioma",
     "max_upload_size_exceeded": "O tamanho do arquivo excede o limite máximo de upload.",
-    "size_limit_exceeded": "Os arquivos em massa excedem 200MB. Por favor, reduza o intervalo ou filtre por respostas completas/incompletas.",
+    "size_limit_exceeded": "Os arquivos em massa excedem 500MB. Por favor, reduza o intervalo ou filtre por respostas completas/incompletas.",
     "expired_confirmation_token": "Token de Confirmação Expirado, Por favor Registre-se Mais Uma Vez",
     "expired_reset_token": "Token de Confirmação Expirado, Por favor Clique em Esqueci minha Senha Mais Uma Vez",
     "invalid_survey_dates": "A Data de Início deve ser anterior à data de finalização",
@@ -400,7 +400,6 @@
     "weight": "Ponderação",
     "weight_none": "Nenhuma",
     "multi_tag": "(múltipla)",
-    "counts": "Contagens",
     "column_pct": "% de coluna",
     "significance": "Significância (95%)",
     "export_csv": "Exportar CSV",
@@ -445,7 +444,14 @@
     "filtered_base": "Filtrado para {{count}} de {{total}} respostas",
     "warn_noMatches": "Nenhuma resposta corresponde a estes filtros.",
     "plan_name": "Nome do plano",
-    "plan_name_taken": "Já existe um plano com este nome."
+    "plan_name_taken": "Já existe um plano com este nome.",
+    "setup": "Configuração das tabelas cruzadas",
+    "swap": "Trocar",
+    "swap_unavailable": "Só uma pergunta de escolha única pode ser coluna",
+    "show_in_cells": "Mostrar nas células",
+    "heat_note": "As percentagens são de cada coluna. As células mais escuras têm mais respostas.",
+    "table_caption": "{{row}} por {{column}}",
+    "delete_plan": "Eliminar {{name}}"
   },
   "jobs": {
     "failures_title": "Respostas com falha",

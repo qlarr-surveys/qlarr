@@ -264,7 +264,7 @@
     "autocomplete_malformed_input": "Onjuist Geformatteerde Invoer: Bestand moet een JSON-array zijn die alleen tekenreeksen bevat",
     "hierarchical_autocomplete_malformed_input": "Ongeldige invoer: de CSV moet één kolom per niveau per taal hebben (kopteksten zoals “Country (en)”); de taalgroep van elke rij volledig gevuld of leeg, met unieke paden per taal",
     "max_upload_size_exceeded": "De bestandsgrootte overschrijdt de maximale uploadlimiet.",
-    "size_limit_exceeded": "De bulkbestanden overschrijden 200MB. Verklein het bereik of filter op volledige/onvolledige antwoorden.",
+    "size_limit_exceeded": "De bulkbestanden overschrijden 500MB. Verklein het bereik of filter op volledige/onvolledige antwoorden.",
     "expired_confirmation_token": "Bevestiging Token Verlopen, Registreer Opnieuw",
     "expired_reset_token": "Bevestiging Token Verlopen, Klik Opnieuw op Wachtwoord Vergeten",
     "invalid_survey_dates": "Startdatum moet voor de einddatum zijn",
@@ -400,7 +400,6 @@
     "weight": "Weging",
     "weight_none": "Geen",
     "multi_tag": "(meervoudig)",
-    "counts": "Aantallen",
     "column_pct": "Kolom-%",
     "significance": "Significantie (95%)",
     "export_csv": "CSV exporteren",
@@ -445,7 +444,14 @@
     "filtered_base": "Gefilterd tot {{count}} van {{total}} antwoorden",
     "warn_noMatches": "Geen antwoorden voldoen aan deze filters.",
     "plan_name": "Plannaam",
-    "plan_name_taken": "Er bestaat al een plan met deze naam."
+    "plan_name_taken": "Er bestaat al een plan met deze naam.",
+    "setup": "Kruistabellen instellen",
+    "swap": "Omwisselen",
+    "swap_unavailable": "Alleen een vraag met één keuze kan een kolom zijn",
+    "show_in_cells": "Tonen in cellen",
+    "heat_note": "Percentages zijn per kolom. Donkerdere cellen hebben meer antwoorden.",
+    "table_caption": "{{row}} per {{column}}",
+    "delete_plan": "{{name}} verwijderen"
   },
   "jobs": {
     "failures_title": "Mislukte antwoorden",

@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { DbContext } from '../../database/db-context';
 import { EngineService } from '../../engine/engine.service';
 import { DesignService } from '../design/design.service';
+import { buildCodeIndex } from './code-index';
 import {
   ANSWER_COL_TYPE,
   ANSWER_ROW_TYPE,
@@ -87,7 +88,7 @@ export interface CrosstabComputeInput {
    * change them; absent → shares are counted from `records`.
    */
   weightBaseCounts?: Record<string, number> | null;
-  options?: { counts?: boolean; pct?: boolean; significance?: boolean };
+  options?: { pct?: boolean; significance?: boolean };
 }
 
 export interface CrosstabComputeResult {
@@ -122,7 +123,7 @@ export function computeCrosstab(
   input: CrosstabComputeInput,
 ): CrosstabComputeResult {
   const { records, rowCodes, colCodes, multi } = input;
-  const options = input.options ?? { counts: true, pct: true, significance: true };
+  const options = input.options ?? { pct: true, significance: true };
   const weighted = !!(
     input.weightCodes &&
     input.weightCodes.length &&
@@ -523,17 +524,20 @@ export class CrosstabService {
       false, // catalogue needs the design only, not the responses
     );
     const { rowDefs, colDefs } = buildVarDefs(ctx, this.engine);
+    const codeIndex = buildCodeIndex(ctx.componentIndexList);
     const { total: totalResponses } = await this.countCompleted(surveyId);
     return {
       totalResponses,
       rowVariables: [...rowDefs.values()].map((d) => ({
         id: d.id,
+        displayCode: codeIndex[d.id],
         label: d.label,
         multi: d.multi,
         categories: d.categories,
       })),
       colVariables: [...colDefs.values()].map((d) => ({
         code: d.id,
+        displayCode: codeIndex[d.id],
         label: d.label,
         categories: d.categories,
       })),

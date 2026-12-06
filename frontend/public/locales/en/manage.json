@@ -263,7 +263,7 @@
     "autocomplete_malformed_input": "Malformed Input: File must be a JSON array containing only strings",
     "hierarchical_autocomplete_malformed_input": "Malformed Input: CSV must have one column per level per language (headers like \"Country (en)\"), each row's language group fully filled or empty, and no duplicate paths within a language",
     "max_upload_size_exceeded": "File size exceeds the maximum upload limit.",
-    "size_limit_exceeded": "The bulk files exceed 200MB. Please reduce the range or filter by complete/incomplete responses.",
+    "size_limit_exceeded": "The bulk files exceed 500MB. Please reduce the range or filter by complete/incomplete responses.",
     "duplicate_survey_name": "Duplicate Survey Name",
     "expired_confirmation_token": "Expired Confirmation Token, Please Register Once more",
     "expired_reset_token": "Expired Confirmation Token, Please Click on Forgot password once more",
@@ -400,7 +400,6 @@
     "weight": "Weight",
     "weight_none": "None",
     "multi_tag": "(multi)",
-    "counts": "Counts",
     "column_pct": "Column %",
     "significance": "Significance (95%)",
     "export_csv": "Export CSV",
@@ -445,7 +444,14 @@
     "filtered_base": "Filtered to {{count}} of {{total}} responses",
     "warn_noMatches": "No responses match these filters.",
     "plan_name": "Plan name",
-    "plan_name_taken": "A plan with this name already exists."
+    "plan_name_taken": "A plan with this name already exists.",
+    "setup": "Crosstab setup",
+    "swap": "Swap",
+    "swap_unavailable": "Only a single-choice question can be a column",
+    "show_in_cells": "Show in cells",
+    "heat_note": "Percentages are of each column. Darker cells have more responses.",
+    "table_caption": "{{row}} by {{column}}",
+    "delete_plan": "Delete {{name}}"
   },
   "jobs": {
     "failures_title": "Failed responses",

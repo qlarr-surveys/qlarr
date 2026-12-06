@@ -10,7 +10,7 @@ import {
   zTest,
 } from '../src/modules/responses/crosstab.service';
 
-const opts = { counts: true, pct: true, significance: true };
+const opts = { pct: true, significance: true };
 
 /** Build N records with a fixed (col, single-row) pair. */
 const rep = (n: number, col: string, row: string | null): CrosstabRecord[] =>
@@ -133,7 +133,7 @@ describe('computeCrosstab — significance letters', () => {
       rowCodes: ['yes', 'no'],
       colCodes: ['A', 'B'],
       multi: false,
-      options: { counts: true, pct: true, significance: false },
+      options: { pct: true, significance: false },
     });
     expect(res.rows[0].cells[0].beats).toEqual([]);
   });

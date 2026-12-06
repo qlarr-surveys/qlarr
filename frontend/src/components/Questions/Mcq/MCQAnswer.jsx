@@ -48,9 +48,11 @@ function McqAnswer(props) {
 
   return relevance ? (
     <FormControlLabel
-      data-code={props.Answer.code}s
+      data-code={props.Answer.code}
+      sx={{ alignItems: "flex-start" }}
       control={
         <Checkbox
+          sx={{ py: 0 }}
           checked={
             props.parentValue.indexOf(props.Answer.code) > -1 ||
             (props.Answer.code === "Aall" && props.allSelected)

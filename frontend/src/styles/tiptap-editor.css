@@ -363,6 +363,12 @@
   overflow-wrap: break-word;
 }
 
+/* A blank line is saved as an empty <p>, which renders 0px tall. Keep the ones
+   between content one line high; leading/trailing ones stay collapsed. */
+:is(.content-editor, .ql-editor) :not(p:empty) ~ p:empty:has(~ :not(p:empty))::before {
+  content: "\200b";
+}
+
 .content-editor.rtl {
   direction: rtl !important;
   text-align: right !important;

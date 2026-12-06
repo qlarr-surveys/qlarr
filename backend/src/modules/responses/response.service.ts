@@ -49,7 +49,7 @@ const ADDITIONAL_COL_NAMES = [
 
 const PER_PAGE = 10;
 const PAGE = 1;
-const MAX_BULK_BYTES = 200 * 1024 * 1024; // 200MB
+const MAX_BULK_BYTES = 500 * 1024 * 1024; // 500MB
 
 interface FileToDownload {
   responseId: string;
@@ -290,7 +290,7 @@ export class ResponseService {
 
   /**
    * Collect every file attached to responses in the index range [from,to],
-   * enforce the 200MB cap, and stream
+   * enforce the 500MB cap, and stream
    * them as a ZIP. Returns null when there's nothing to export (→ 204). Per-file
    * download errors are logged and skipped.
    */

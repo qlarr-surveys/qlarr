@@ -31,6 +31,8 @@ export interface CrosstabCategory {
 /** Banner variable: respondent → exactly one category. Single-choice only. */
 export interface CrosstabColumnVariable {
   code: string;
+  /** Display number, e.g. `Q3`. */
+  displayCode?: string;
   label: string;
   categories: CrosstabCategory[];
 }
@@ -39,6 +41,8 @@ export interface CrosstabColumnVariable {
 export interface CrosstabRowVariable {
   /** Opaque handle passed back as `rowVar` (question code or matrix-row code). */
   id: string;
+  /** Display number, e.g. `Q3`, or `Q3A1` for a matrix row. */
+  displayCode?: string;
   label: string;
   /** true → a respondent may fall in >1 row (MCQ/MCQ_ARRAY); column %s can exceed 100. */
   multi: boolean;
@@ -53,7 +57,6 @@ export interface CrosstabCatalogueDto {
 
 /** Which numbers to show per cell — display toggles, all default on. */
 export class CrosstabOptions {
-  @IsOptional() @IsBoolean() counts?: boolean;
   @IsOptional() @IsBoolean() pct?: boolean;
   @IsOptional() @IsBoolean() significance?: boolean;
 }

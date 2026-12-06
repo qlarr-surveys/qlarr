@@ -1,7 +1,6 @@
 .answerItem {
   display: flex;
-  align-items: center;
-  min-height: 40px;
+  align-items: flex-start;
   /*margin-bottom: 15px;*/
   transition: all 200ms;
   height: auto;
@@ -20,7 +19,6 @@
   opacity: 0;
   transition: opacity 0.2s ease-in-out;
   cursor: pointer;
-  align-self: center;
   margin-right: 10px;
 }
 .answerItem:hover .answerIconSettings {

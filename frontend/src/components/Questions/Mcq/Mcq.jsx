@@ -37,7 +37,7 @@ function MCQ(props) {
 
   return (
     <FormControl component="fieldset">
-      <FormGroup>
+      <FormGroup sx={{ pt: "8px", gap: "12px" }}>
         {props.component.answers.map((option) => {
           if (option.type === "other") {
             return (
@@ -162,6 +162,7 @@ function McqAnswerOther(props) {
         data-code={props.Answer.code}
         control={
           <Checkbox
+            sx={{ py: 0 }}
             checked={isSelected}
             disabled={props.disabled}
             onChange={onButtonClick}

@@ -297,7 +297,7 @@
     "autocomplete_malformed_input": "Fehlerhaft formatierte Eingabe: Datei muss ein JSON-Array sein, das nur Zeichenketten enthält",
     "hierarchical_autocomplete_malformed_input": "Ungültige Eingabe: Die CSV muss eine Spalte pro Ebene und Sprache haben (Überschriften wie „Country (en)“); die Sprachgruppe jeder Zeile muss vollständig ausgefüllt oder leer sein, mit eindeutigen Pfaden pro Sprache",
     "max_upload_size_exceeded": "Die Dateigröße überschreitet das maximale Upload-Limit.",
-    "size_limit_exceeded": "Die Massendateien überschreiten 200 MB. Bitte reduzieren Sie den Bereich oder filtern Sie nach vollständigen/unvollständigen Antworten.",
+    "size_limit_exceeded": "Die Massendateien überschreiten 500 MB. Bitte reduzieren Sie den Bereich oder filtern Sie nach vollständigen/unvollständigen Antworten.",
     "backend_down": "Backend ist nicht erreichbar... Bitte versuchen Sie es später erneut",
     "component_deleted": "Umfrageelemente können nicht gelöscht werden, nachdem die Umfrage veröffentlicht wurde",
     "design_out_of_sync": "Jemand anderes bearbeitet das Umfragedesign",
@@ -438,7 +438,6 @@
     "weight": "Gewichtung",
     "weight_none": "Keine",
     "multi_tag": "(Mehrfach)",
-    "counts": "Anzahl",
     "column_pct": "Spalten-%",
     "significance": "Signifikanz (95 %)",
     "export_csv": "CSV exportieren",
@@ -483,7 +482,14 @@
     "filtered_base": "Gefiltert auf {{count}} von {{total}} Antworten",
     "warn_noMatches": "Keine Antworten entsprechen diesen Filtern.",
     "plan_name": "Planname",
-    "plan_name_taken": "Ein Plan mit diesem Namen existiert bereits."
+    "plan_name_taken": "Ein Plan mit diesem Namen existiert bereits.",
+    "setup": "Kreuztabellen einrichten",
+    "swap": "Tauschen",
+    "swap_unavailable": "Nur eine Einfachauswahl-Frage kann eine Spalte sein",
+    "show_in_cells": "In Zellen anzeigen",
+    "heat_note": "Prozentwerte beziehen sich auf jede Spalte. Dunklere Zellen haben mehr Antworten.",
+    "table_caption": "{{row}} nach {{column}}",
+    "delete_plan": "{{name}} löschen"
   },
   "jobs": {
     "failures_title": "Fehlgeschlagene Antworten",

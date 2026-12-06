@@ -9,9 +9,11 @@
 .questionItem {
   display: flex;
   flex-direction: column;
+  padding-top: 8px;
 }
 
 .choicesContainer {
   display: flex;
   flex-direction: column;
+  gap: 12px;
 }

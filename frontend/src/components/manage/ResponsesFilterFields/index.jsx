@@ -33,6 +33,27 @@ export const responseIndexBounds = ({ range, from, to }) =>
     ? { from: MIN_RESPONSE_INDEX, to: MAX_RESPONSE_INDEX }
     : { from: Number(from), to: Number(to) };
 
+// The dialog's last choices, per survey, in this browser.
+export const readSavedOptions = (key, defaults) => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key)) || {};
+    return Object.fromEntries(
+      Object.keys(defaults).map((name) => [name, saved[name] ?? defaults[name]])
+    );
+  } catch {
+    // Private windows and blocked site data throw on access.
+    return defaults;
+  }
+};
+
+export const writeSavedOptions = (key, options) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(options));
+  } catch {
+    // Not remembered then; the export still goes ahead.
+  }
+};
+
 export const rangeAndStatusesSchema = (t) => {
   const min = MIN_RESPONSE_INDEX;
   return {

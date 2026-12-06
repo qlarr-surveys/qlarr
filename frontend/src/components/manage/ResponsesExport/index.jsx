@@ -25,6 +25,8 @@ import {
   StatusesField,
   rangeAndStatusesSchema,
   responseIndexBounds,
+  readSavedOptions,
+  writeSavedOptions,
 } from "~/components/manage/ResponsesFilterFields";
 
 const DEFAULT_VALUES = {
@@ -75,6 +77,7 @@ export default function ResponsesExport({
   t 
 }) {
   const { surveyId } = useParams();
+  const optionsKey = `responses_export_options_${surveyId}`;
 
   const surveyService = useService("survey");
 
@@ -102,11 +105,18 @@ export default function ResponsesExport({
 
   useEffect(() => {
     if (open) {
-      reset({ ...DEFAULT_VALUES, from: currentFrom, to: currentTo });
+      reset(
+        readSavedOptions(optionsKey, {
+          ...DEFAULT_VALUES,
+          from: currentFrom,
+          to: currentTo,
+        })
+      );
     }
-  }, [open, currentFrom, currentTo, reset]);
+  }, [open, currentFrom, currentTo, reset, optionsKey]);
 
   const onSubmit = handleSubmit(async (data) => {
+    writeSavedOptions(optionsKey, data);
     try {
       const exported = await exportResponsesFile(surveyService, surveyId, data);
       if (!exported) {

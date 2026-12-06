@@ -35,7 +35,7 @@
 
 .titleContainer {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.5rem;
   font-size: var(--qlarr-question-font-size);
 }
@@ -44,7 +44,7 @@
   overflow: hidden;
   width: 100%;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   overflow-wrap: break-word;
 }
 

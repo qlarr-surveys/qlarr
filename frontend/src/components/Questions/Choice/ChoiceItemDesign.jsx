@@ -226,9 +226,9 @@ function ChoiceItemDesign(props) {
           />
         )}
         {props.type === "checkbox" ? (
-          <Checkbox />
+          <Checkbox sx={{ py: 0 }} />
         ) : props.type === "radio" ? (
-          <Radio />
+          <Radio sx={{ py: 0 }} />
         ) : null}{" "}
         {answer.type === "other" ? (
           <TextField
