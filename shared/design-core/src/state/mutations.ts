@@ -683,13 +683,21 @@ export function disableCarryForward(state, payload) {
   const { targetCode } = payload;
   const target = state[targetCode];
   const axis = normalizeCarryAxis(state, targetCode, payload.axis);
-  if (!target?.carryForward?.[axis]) {
+  const config = target?.carryForward?.[axis];
+  if (!config) {
     return;
   }
   delete target.carryForward[axis];
   if (Object.keys(target.carryForward).length === 0) {
     delete target.carryForward;
   }
+  const otherRelevance = carryRelevanceText(config, null, true);
+  const carriedOther = (target.children || []).find(
+    (child) =>
+      isCarriedChild(state, targetCode, axis, child) &&
+      instructionByCode(state[child.qualifiedCode], "conditional_relevance")
+        ?.text === otherRelevance,
+  );
   // Spec: options remain as an editable copy — we only stop syncing. Strip the
   // carry-owned relevance so the leftover options are truly plain/editable.
   (target.children || []).forEach((child) => {
@@ -697,6 +705,9 @@ export function disableCarryForward(state, payload) {
       removeInstruction(state[child.qualifiedCode], "conditional_relevance");
     }
   });
+  if (carriedOther) {
+    removeAnswer(state, carriedOther.qualifiedCode);
+  }
   // Rebuild (or drop) the question-level hide from whatever axes remain carried.
   rebuildParentRelevance(state, targetCode);
   state.index = buildCodeIndex(state);
