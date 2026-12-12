@@ -30,6 +30,7 @@
     <button onclick="responses()">Responses</button>
     <button onclick="call('GET', `/surveys/${sid()}/deleted${q({ since: val('since') })}`)">Deleted</button><br>
     <label>since <input id="since" type="text" placeholder="2026-12-01T00:00:00Z" style="width:200px"></label>
+    <label>after <input id="after" type="text" placeholder="response id" style="width:280px"></label>
     <label>limit <input id="limit" type="text" value="100" style="width:50px"></label>
     <label><input id="latest" type="checkbox"> latest</label>
   </fieldset>
@@ -100,7 +101,7 @@ async function loadSurveys() {
 
 function responses() {
   call('GET', `/surveys/${sid()}/responses${q({
-    since: val('since'), limit: val('limit'), latest: $('latest').checked && 'true',
+    since: val('since'), after: val('after'), limit: val('limit'), latest: $('latest').checked && 'true',
   })}`);
 }
 

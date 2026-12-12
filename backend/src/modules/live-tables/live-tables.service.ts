@@ -1,31 +1,22 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { createHash, createHmac, randomBytes, randomUUID } from 'crypto';
-import { stripTags } from '../../common/strip-tags';
 import { DbContext } from '../../database/db-context';
 import { EngineService } from '../../engine/engine.service';
-import { ResponseField } from '../../engine/engine.types';
+import { CalculationsRepository } from '../calculations/calculations.repository';
 import { DesignService } from '../design/design.service';
-import {
-  dataTypeName,
-  resolveListAndEnumValues,
-  valueDataTypes,
-} from '../responses/value-labels';
+import { ExportColumn, ExportTableRow, exportTable } from '../responses/export-table';
+import { dataTypeName, valueDataTypes } from '../responses/value-labels';
 
 export type LiveEvent = 'response.submitted' | 'response.deleted';
 
-/** One `.value` field of a survey, with what's needed to label it. */
-interface LabeledField {
-  key: string;
-  questionCode: string;
-  componentCodes: string[];
-  dataType: unknown;
+/** A survey's export tables: DB values with code headers, text values with label headers. */
+interface Tables {
+  dataTypes: Record<string, unknown>;
+  values: ReturnType<typeof exportTable>;
+  text: ReturnType<typeof exportTable>;
 }
 
-/** A survey's labels and `.value` fields, in design order. */
-interface LabelContext {
-  labels: Record<string, string>;
-  fields: LabeledField[];
-}
+type ResponseRow = ExportTableRow & { id: string };
 
 /** An authenticated API key; `surveyIds` null means every survey. */
 export interface ApiKey {
@@ -53,6 +44,7 @@ export class LiveTablesService {
     private readonly db: DbContext,
     private readonly design: DesignService,
     private readonly engine: EngineService,
+    private readonly calculations: CalculationsRepository,
   ) {}
 
   private query<T = any>(sql: string, params: unknown[] = []): Promise<T[]> {
@@ -67,7 +59,7 @@ export class LiveTablesService {
     const id = randomUUID();
     await this.query(
       `INSERT INTO api_keys (id, name, prefix, key_hash, survey_ids, created_by, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, now())`,
+       VALUES ($1, $2, $3, $4, $5, $6, now() AT TIME ZONE 'UTC')`,
       [id, name, key.slice(0, 12), hashKey(key), surveyIds?.length ? surveyIds : null, userId],
     );
     return { id, name, key };
@@ -97,7 +89,13 @@ export class LiveTablesService {
       [hashKey(key)],
     );
     if (!row) return null;
-    await this.query(`UPDATE api_keys SET last_used_at = now() WHERE id = $1`, [row.id]);
+    // At most one write per key per minute, not one per request.
+    await this.query(
+      `UPDATE api_keys SET last_used_at = now() AT TIME ZONE 'UTC'
+        WHERE id = $1
+          AND (last_used_at IS NULL OR last_used_at < now() AT TIME ZONE 'UTC' - interval '1 minute')`,
+      [row.id],
+    );
     return row;
   }
 
@@ -124,86 +122,86 @@ export class LiveTablesService {
     );
   }
 
-  /** The column labels: each `.value` field's code, question text and type. */
+  /**
+   * The columns of a text-values export: each `.value` field's code, its export
+   * header and type, then the calculations (type null).
+   */
   async fields(surveyId: string) {
-    const ctx = await this.labelContext(surveyId);
-    return ctx.fields.map((f) => ({
-      code: f.key,
-      label: f.componentCodes
-        .map((c) => ctx.labels[c])
-        .filter((l) => l)
-        .join(' - '),
-      type: dataTypeName(f.dataType) ?? null,
+    const { dataTypes, text } = await this.tables(surveyId);
+    return text.columns.map((c) => ({
+      code: c.code,
+      label: c.header,
+      type: c.code.endsWith('.value')
+        ? (dataTypeName(dataTypes[c.code.slice(0, -'.value'.length)]) ?? null)
+        : null,
     }));
   }
 
-  /**
-   * The published design's labels (default language, as the export resolves
-   * them) and its `.value` fields in design order.
-   */
-  private async labelContext(surveyId: string): Promise<LabelContext> {
+  private async tables(surveyId: string): Promise<Tables> {
     const processed = await this.design.getProcessedSurvey(surveyId, true);
-    const survey = processed.output.survey;
-    const lang = (survey.defaultLang as { code?: string } | undefined)?.code ?? 'en';
-    const labels: Record<string, string> = {};
-    for (const [code, value] of Object.entries(this.engine.labels(survey, lang))) {
-      if (value !== '') labels[code] = stripTags(value).replace(/\{\{.*?\}\}/g, '{{...}}');
-    }
-    const order = processed.output.componentIndexList.map((c) => c.code);
-    const dataTypes = valueDataTypes(processed.output.schema);
-    const fields = processed.output.schema
-      .filter((f: ResponseField) => String(f.columnName) === 'VALUE')
-      .sort((a, b) => order.indexOf(a.componentCode) - order.indexOf(b.componentCode))
-      .map((f) => {
-        const parts = this.engine.splitToComponentCodes(f.componentCode);
-        return {
-          key: `${f.componentCode}.value`,
-          questionCode: parts[0],
-          componentCodes: parts.map((_, i) => parts.slice(0, i + 1).join('')),
-          dataType: dataTypes[f.componentCode],
-        };
+    const calculations = (await this.calculations.find(surveyId))?.calculations ?? [];
+    const table = (textValues: boolean) =>
+      exportTable(this.engine, processed.output, calculations, {
+        textValues,
+        textHeaders: textValues,
       });
-    return { labels, fields };
+    return {
+      dataTypes: valueDataTypes(processed.output.schema),
+      values: table(false),
+      text: table(true),
+    };
   }
 
-  /** `values` as readable strings, keyed by the same codes. */
-  private textFor(values: Record<string, unknown>, ctx: LabelContext) {
-    const text: Record<string, string> = {};
-    for (const f of ctx.fields) {
-      const v = resolveListAndEnumValues(values[f.key], f.questionCode, f.dataType, ctx.labels);
-      text[f.key] = toText(v);
-    }
-    return text;
-  }
-
-  private withText<T extends { values: Record<string, unknown> }>(rows: T[], ctx: LabelContext) {
-    return rows.map((r) => ({ ...r, text: this.textFor(r.values, ctx) }));
+  /**
+   * Each response as its export rows, keyed by column code: `values` as a
+   * DB-values export, `text` as a text-values one (flattened to strings).
+   */
+  private present(rows: ResponseRow[], t: Tables) {
+    const byCode = (columns: ExportColumn[], cells: unknown[], map = (v: unknown) => v) =>
+      Object.fromEntries(columns.map((c, i) => [c.code, map(cells[i])]));
+    return rows.map(({ values, computations, ...meta }) => {
+      const row = { values, computations, submitDate: meta.submitDate };
+      return {
+        ...meta,
+        disqualified: values['Survey.disqualified'] ?? false,
+        values: byCode(t.values.columns, t.values.cells(row)),
+        text: byCode(t.text.columns, t.text.cells(row), toText),
+      };
+    });
   }
 
   /**
    * Submitted responses in the order the server received them, from `since`
-   * (a `receivedAt`, inclusive, so a client resuming from its last seen one may
-   * get that response again). With `latest`, the newest `limit` instead
-   * (Zapier's sample data).
+   * (a `receivedAt`, inclusive). A client resuming from its last row passes
+   * that row's `receivedAt` as `since` and its `id` as `after`, so rows sharing
+   * one `receivedAt` are paged through, not repeated. With `latest`, the newest
+   * `limit` instead (Zapier's sample data).
    */
   async submittedResponses(
     surveyId: string,
     since: string | undefined,
+    after: string | undefined,
     limit: number,
     latest: boolean,
   ) {
     await this.assertSurvey(surveyId);
-    const rows = await this.query<{ values: Record<string, unknown> }>(
+    const rows = await this.query<ResponseRow>(
       `SELECT ${this.responseColumns('r')}
          FROM responses r
         WHERE r.survey_id = $1 AND r.preview = false AND r.received_at IS NOT NULL
-          AND ($2::timestamp IS NULL OR r.received_at >= $2::timestamp)
+          AND ($2::timestamp IS NULL OR (r.received_at, r.id) > ($2::timestamp, $4::uuid))
         ORDER BY r.received_at ${latest ? 'DESC' : 'ASC'}, r.id
         LIMIT $3`,
-      [surveyId, since ?? null, Math.min(Math.max(limit, 1), MAX_PAGE)],
+      [
+        surveyId,
+        since ?? null,
+        Math.min(Math.max(limit, 1), MAX_PAGE),
+        // The nil uuid sorts before every id: without `after`, `since` is inclusive.
+        after ?? '00000000-0000-0000-0000-000000000000',
+      ],
     );
-    if (!rows.length) return rows;
-    return this.withText(rows, await this.labelContext(surveyId));
+    if (!rows.length) return [];
+    return this.present(rows, await this.tables(surveyId));
   }
 
   async deletedResponses(surveyId: string, since: string | undefined) {
@@ -222,7 +220,8 @@ export class LiveTablesService {
             to_char(${t}.start_date, ${ISO}) AS "startDate",
             to_char(${t}.submit_date, ${ISO}) AS "submitDate",
             to_char(${t}.received_at, ${ISO}) AS "receivedAt",
-            ${t}.lang, COALESCE(${t}."values", '{}'::jsonb) AS "values"`;
+            ${t}.lang, COALESCE(${t}."values", '{}'::jsonb) AS "values",
+            ${t}.computations`;
   }
 
   private async assertSurvey(surveyId: string): Promise<void> {
@@ -244,7 +243,7 @@ export class LiveTablesService {
     const secret = randomBytes(24).toString('base64url');
     await this.query(
       `INSERT INTO webhook_subscriptions (id, api_key_id, survey_id, target_url, secret, events, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, now())`,
+       VALUES ($1, $2, $3, $4, $5, $6, now() AT TIME ZONE 'UTC')`,
       [id, apiKeyId, surveyId, targetUrl, secret, events],
     );
     return { id, secret };
@@ -280,13 +279,13 @@ export class LiveTablesService {
   /** A response was submitted (live run or offline upload). Never throws. */
   async onSubmitted(surveyId: string, responseId: string): Promise<void> {
     try {
-      const [response] = await this.query<{ values: Record<string, unknown> }>(
+      const [response] = await this.query<ResponseRow>(
         `SELECT ${this.responseColumns('r')} FROM responses r WHERE r.id = $1`,
         [responseId],
       );
       if (response) {
-        const [withText] = this.withText([response], await this.labelContext(surveyId));
-        this.emit(surveyId, 'response.submitted', { ...withText, surveyId });
+        const [row] = this.present([response], await this.tables(surveyId));
+        await this.emit(surveyId, 'response.submitted', { ...row, surveyId });
       }
     } catch (err) {
       this.logger.error(`Live tables submit hook failed: ${err}`);
@@ -298,12 +297,12 @@ export class LiveTablesService {
     try {
       const [row] = await this.query(
         `INSERT INTO deleted_responses (response_id, survey_id, deleted_at)
-         VALUES ($1, $2, now())
+         VALUES ($1, $2, now() AT TIME ZONE 'UTC')
          ON CONFLICT (response_id) DO UPDATE SET deleted_at = EXCLUDED.deleted_at
          RETURNING to_char(deleted_at, ${ISO}) AS "deletedAt"`,
         [responseId, surveyId],
       );
-      this.emit(surveyId, 'response.deleted', {
+      await this.emit(surveyId, 'response.deleted', {
         id: responseId,
         surveyId,
         deletedAt: row.deletedAt,
@@ -321,11 +320,11 @@ export class LiveTablesService {
     );
     const body = JSON.stringify({ event, ...data });
     for (const sub of subs) {
-      void this.deliver(sub.target_url, sub.secret, body);
+      void this.deliver(sub.id, sub.target_url, sub.secret, body);
     }
   }
 
-  private async deliver(url: string, secret: string, body: string): Promise<void> {
+  private async deliver(id: string, url: string, secret: string, body: string): Promise<void> {
     const signature = createHmac('sha256', secret).update(body).digest('hex');
     for (let attempt = 0; ; attempt++) {
       try {
@@ -340,7 +339,7 @@ export class LiveTablesService {
         });
         // 410 Gone: the receiver dropped the hook (Zapier's convention).
         if (res.status === 410) {
-          await this.query(`DELETE FROM webhook_subscriptions WHERE target_url = $1`, [url]);
+          await this.query(`DELETE FROM webhook_subscriptions WHERE id = $1`, [id]);
           return;
         }
         if (res.ok) return;

@@ -1,4 +1,6 @@
-import { ResponseField } from "../../engine/engine.types";
+import { stripTags } from "../../common/strip-tags";
+import { EngineService } from "../../engine/engine.service";
+import { ComponentIndex, ResponseField } from "../../engine/engine.types";
 
 /** Resolving stored answer values to their labels (export and public API). */
 
@@ -48,4 +50,47 @@ export function dataTypeName(dataType: unknown): string | undefined {
     return (dataType as { type: string }).type.toLowerCase();
   }
   return undefined;
+}
+
+/** Component code → plain-text label for the survey's default language. */
+export function resolveLabels(
+  engine: EngineService,
+  survey: Record<string, unknown>,
+): Record<string, string> {
+  const lang =
+    (survey.defaultLang as { code?: string } | undefined)?.code ?? "en";
+  const labels: Record<string, string> = {};
+  for (const [code, value] of Object.entries(engine.labels(survey, lang))) {
+    if (value !== "") labels[code] = stripTags(value); // non-empty, then strip HTML
+  }
+  return labels;
+}
+
+/** `resolveLabels`, then collapse `{{ pipe refs }}` to a literal `{{...}}`. */
+export function exportLabels(
+  engine: EngineService,
+  survey: Record<string, unknown>,
+): Record<string, string> {
+  const labels: Record<string, string> = {};
+  for (const [code, value] of Object.entries(resolveLabels(engine, survey))) {
+    labels[code] = value.replace(/\{\{.*?\}\}/g, "{{...}}");
+  }
+  return labels;
+}
+
+/**
+ * The schema's `.value` fields, ordered by the component's position in the
+ * design's component index. Driving this from the schema rather than the
+ * responses in range keeps the column set stable and complete across export
+ * chunks.
+ */
+export function valueFieldsInDesignOrder(
+  schema: ResponseField[],
+  componentIndexList: ComponentIndex[],
+): ResponseField[] {
+  const order = new Map(componentIndexList.map((c, i) => [c.code, i]));
+  const pos = (code: string) => order.get(code) ?? -1;
+  return schema
+    .filter((f) => String(f.columnName) === "VALUE")
+    .sort((a, b) => pos(a.componentCode) - pos(b.componentCode));
 }

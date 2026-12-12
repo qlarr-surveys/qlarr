@@ -38,22 +38,24 @@ Rollout: API + webhooks → private Zapier app → publish if there's demand.
 
 ## Response format
 Two endpoints, two kinds of label:
-- **Responses** (`GET /surveys/:id/responses`, and the same payload in webhooks) carry the answers, with answer labels in `text`.
-- **Fields** (`GET /surveys/:id/fields`) carry the column labels: the question text per code, as `[{code, label, type}]`. Used once at setup, for Zapier's mapping screen or Databricks column names and views. It replaces a full design endpoint and doesn't expose survey logic.
+- **Responses** (`GET /surveys/:id/responses`, and the same payload in webhooks) carry the answers and calculated values, with answer labels in `text`.
+- **Fields** (`GET /surveys/:id/fields`) carry the column labels: the text-values export's header per code, as `[{code, label, type}]` (calculations have type null). Used once at setup, for Zapier's mapping screen or Databricks column names and views. It replaces a full design endpoint and doesn't expose survey logic.
 
 ```json
 // responses
-{ "id": "…", "submitDate": "…", "receivedAt": "…", "lang": "en",
-  "values": { "Q1.value": "A2", "Q2.value": ["A1", "A3"] },
-  "text":   { "Q1.value": "Very satisfied", "Q2.value": "Red, Blue" } }
+{ "id": "…", "index": 12, "startDate": "…", "submitDate": "…", "receivedAt": "…",
+  "lang": "en", "disqualified": false,
+  "values": { "Q1.value": "A2", "Q2.value": ["A1", "A3"], "Q2.order": 3, "score": 8 },
+  "text":   { "Q1.value": "Very satisfied", "Q2.value": "Red, Blue", "score": "8" } }
 // fields
-[ { "code": "Q1.value", "label": "How satisfied are you?", "type": "enum" },
-  { "code": "Q2.value", "label": "Favourite colours", "type": "list" } ]
+[ { "code": "Q1.value", "label": "Q1 How satisfied are you?", "type": "enum" },
+  { "code": "Q2.value", "label": "Q2 Favourite colours", "type": "list" },
+  { "code": "score", "label": "Score", "type": null } ]
 ```
 
-Each response is sent as metadata (id, index, start/submit/received dates, language) plus two maps, both keyed by **code** (`Q1.value`):
-- `values`: database values (`A2`, `true`, numbers, dates), for filtering, joins and calculations.
-- `text`: the same answers as readable text ("Very satisfied"), built with the export's existing label code, in the survey's default language.
+Each response is sent as metadata (id, index, start/submit/received dates, language, disqualified) plus two maps keyed by **code** (`Q1.value`, or a calculation's code). Both are the export's own rows (one shared builder), so the API and a downloaded export always agree:
+- `values`: the "DB values" export: every schema column (`.value`, `.order`, …) as stored, then the calculations.
+- `text`: the "text values" export: the `.value` answers as readable text ("Very satisfied") in the survey's default language, then the calculations.
 
 Both maps are JSON objects with one level of keys, so Zapier, Make and n8n expose each key as its own mappable field.
 - `values` is lossless: values stay as stored, including arrays (multi-choice) and objects (file uploads).
@@ -65,7 +67,7 @@ Labels are fixed at the time of sending, so if a question is reworded later, ear
 
 ## Events
 Completed responses can't be edited, so each row is written once.
-- **Submitted**: webhook event, and the row appears in the API's "submitted since" list. "Since" is by `receivedAt`, when the server saw the submit, not `submitDate`: an offline response keeps the device's submit date, which can be days before its upload, and would slip behind a pull client's cursor.
+- **Submitted**: webhook event, and the row appears in the API's "submitted since" list. "Since" is by `receivedAt`, when the server saw the submit, not `submitDate`: an offline response keeps the device's submit date, which can be days before its upload, and would slip behind a pull client's cursor. To resume, a client passes its last row's `receivedAt` as `since` and its `id` as `after`, so rows sharing one `receivedAt` are paged through, not repeated.
 - **Deleted**: webhook event, and we keep a record of deleted response ids so pull clients can fetch "deleted since" and remove those rows on their side.
 
 ## Cloud (multi-tenant) notes

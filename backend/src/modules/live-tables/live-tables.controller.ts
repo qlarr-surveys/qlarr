@@ -147,6 +147,7 @@ export class PublicApiController {
     @Param('surveyId', ParseUUIDPipe) surveyId: string,
     @CurrentApiKey() key: ApiKey,
     @Query('since') since?: string,
+    @Query('after', new ParseUUIDPipe({ optional: true })) after?: string,
     @Query('limit') limit?: string,
     @Query('latest') latest?: string,
   ) {
@@ -154,6 +155,7 @@ export class PublicApiController {
     return this.live.submittedResponses(
       surveyId,
       since,
+      after,
       Number(limit) || 100,
       latest === 'true',
     );

@@ -180,7 +180,7 @@ export class ResponseOpsService {
     } else {
       await this.assertActive(surveyId);
     }
-    await this.assertResponseExists(responseId);
+    await this.assertResponseExists(surveyId, responseId);
 
     const mimeType = resolveMimeType(file);
     this.checkMaxFileSize(file.size, mimeType);
@@ -289,8 +289,8 @@ export class ResponseOpsService {
     }
   }
 
-  private async assertResponseExists(responseId: string): Promise<void> {
-    if (!(await this.responses.exists(responseId))) {
+  private async assertResponseExists(surveyId: string, responseId: string): Promise<void> {
+    if (!(await this.responses.existsInSurvey(surveyId, responseId))) {
       throw new ResponseNotFoundException();
     }
   }

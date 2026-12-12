@@ -50,15 +50,15 @@ export class LiveTables0000000000008 implements MigrationInterface {
       CREATE INDEX deleted_responses_survey_idx ON deleted_responses (survey_id, deleted_at);
 
       ALTER TABLE responses ADD COLUMN received_at timestamp;
-      UPDATE responses SET received_at = submit_date WHERE submit_date IS NOT NULL;
-      CREATE INDEX responses_received_at_idx ON responses (survey_id, received_at);
+      UPDATE responses SET received_at = date_trunc('milliseconds', submit_date) WHERE submit_date IS NOT NULL;
+      CREATE INDEX responses_received_at_idx ON responses (survey_id, received_at, id);
 
       CREATE FUNCTION set_response_received_at() RETURNS trigger
           LANGUAGE plpgsql
           AS $$
       BEGIN
           IF NEW.submit_date IS NOT NULL AND NEW.received_at IS NULL THEN
-              NEW.received_at := now() AT TIME ZONE 'UTC';
+              NEW.received_at := date_trunc('milliseconds', now() AT TIME ZONE 'UTC');
           END IF;
           RETURN NEW;
       END;

@@ -94,6 +94,15 @@ export class ResponseRepository {
     return rows.length > 0;
   }
 
+  /** True if a response with this id exists in this survey. */
+  async existsInSurvey(surveyId: string, responseId: string): Promise<boolean> {
+    const rows = await this.db.manager.query(
+      `SELECT 1 FROM responses WHERE id = $1 AND survey_id = $2`,
+      [responseId, surveyId],
+    );
+    return rows.length > 0;
+  }
+
   /** Persist a response (offline sync). */
   save(response: DeepPartial<SurveyResponseEntity>): Promise<SurveyResponseEntity> {
     return this.repo.save(this.repo.create(response));
