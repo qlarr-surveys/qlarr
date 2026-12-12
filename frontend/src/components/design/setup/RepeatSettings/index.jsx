@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   accessibleDependencies,
   CARRY_FORWARD_SOURCE_TYPES,
+  instructionByCode,
   REPEAT_NUMBER_MAX,
   REPEAT_CONSTANT_MIN,
 } from "@qlarr/design-core";
@@ -22,6 +23,7 @@ import {
   setupFieldStyles,
   useSetupHelp,
 } from "~/components/design/setup/SetupFields";
+import { useReleaseGuard } from "~/hooks/useReleaseGuard";
 
 // Source types selectable per repetition kind.
 const MCQ_SOURCE_TYPES = CARRY_FORWARD_SOURCE_TYPES; // per selected option
@@ -45,6 +47,12 @@ function RepeatSettings({ code, t }) {
   const designState = useSelector((s) => s.designState);
   const config = useSelector((s) => s.designState[code]?.repeatSource);
   const repeatInfo = useSelector((s) => s.designState[code]?.repeatInfo);
+  const hasShowWhen = useSelector(
+    (s) =>
+      !!instructionByCode(s.designState[code] || {}, "conditional_relevance")
+        ?.isActive,
+  );
+  const { guard, modal } = useReleaseGuard();
 
   const enabled = !!config;
   const kind = config?.kind || "mcq";
@@ -91,7 +99,18 @@ function RepeatSettings({ code, t }) {
       const hasSource = deps.some((dep) =>
         [...MCQ_SOURCE_TYPES, ...NUMBER_SOURCE_TYPES].includes(designState[dep]?.type),
       );
-      dispatch(enableRepetition({ code, kind: hasSource ? undefined : "constant" }));
+      const enable = () =>
+        dispatch(enableRepetition({ code, kind: hasSource ? undefined : "constant" }));
+      if (hasShowWhen) {
+        guard(enable, {
+          messageKey: "repeat_removes_show_when",
+          confirmWhenUnreleased: true,
+          unreleasedTitleKey: "repeat_enable",
+          unreleasedMessageKey: "repeat_removes_show_when",
+        });
+      } else {
+        enable();
+      }
     } else {
       dispatch(disableRepetition({ code }));
     }
@@ -126,93 +145,96 @@ function RepeatSettings({ code, t }) {
     dispatch(updateRepetitionSource({ code, carryOther: checked }));
 
   return (
-    <SetupToggle
-      label={t("repeat_enable")}
-      help={help("repetition")}
-      checked={enabled}
-      onChange={onToggle}
-    >
-      {enabled && (
-        <div className={setupFieldStyles.stack}>
-          <SetupSegmented
-            label={t("repeat_kind")}
-            options={[
-              { value: "mcq", label: t("repeat_kind_option") },
-              { value: "number", label: t("repeat_kind_count") },
-              { value: "constant", label: t("repeat_kind_constant") },
-            ]}
-            columns={3}
-            value={kind}
-            onChange={onKind}
-          />
-
-          {kind === "constant" && (
-            <SetupSubField label={t("repeat_count")} htmlFor={countId}>
-              <input
-                id={countId}
-                type="number"
-                min={REPEAT_CONSTANT_MIN}
-                max={REPEAT_NUMBER_MAX}
-                value={countDraft ?? count}
-                onChange={(e) => setCountDraft(e.target.value)}
-                onBlur={onCountBlur}
-                className={`${setupFieldStyles.input} ${setupFieldStyles.inputShort}`}
-              />
-            </SetupSubField>
-          )}
-
-          {kind !== "constant" && sources.length > 0 && (
-            <SetupSelect
-              id={sourceId}
-              aria-label={t("repeat_source_placeholder")}
-              value={
-                sources.some((s) => s.code === sourceCode) ? sourceCode : ""
-              }
-              onChange={onSource}
-            >
-              <option value="">{t("repeat_source_placeholder")}</option>
-              {sources.map((s) => (
-                <option key={s.code} value={s.code}>
-                  {s.label}
-                </option>
-              ))}
-            </SetupSelect>
-          )}
-
-          {kind !== "constant" && !sources.some((s) => s.code === sourceCode) && (
-            <SetupHint warning>{t("repeat_no_source")}</SetupHint>
-          )}
-
-          {kind === "number" && sourceCode && (
-            <SetupSubField label={t("repeat_max")} htmlFor={maxId}>
-              <input
-                id={maxId}
-                type="number"
-                min={1}
-                max={REPEAT_NUMBER_MAX}
-                value={max}
-                onChange={onMax}
-                className={`${setupFieldStyles.input} ${setupFieldStyles.inputShort}`}
-              />
-            </SetupSubField>
-          )}
-
-          {kind === "mcq" && sourceCode && sourceHasOther && (
-            <SetupSubToggle
-              label={t("repeat_include_other")}
-              checked={carryOther}
-              onChange={onCarryOther}
+    <>
+      <SetupToggle
+        label={t("repeat_enable")}
+        help={help("repetition")}
+        checked={enabled}
+        onChange={onToggle}
+      >
+        {enabled && (
+          <div className={setupFieldStyles.stack}>
+            <SetupSegmented
+              label={t("repeat_kind")}
+              options={[
+                { value: "mcq", label: t("repeat_kind_option") },
+                { value: "number", label: t("repeat_kind_count") },
+                { value: "constant", label: t("repeat_kind_constant") },
+              ]}
+              columns={3}
+              value={kind}
+              onChange={onKind}
             />
-          )}
 
-          {repeatInfo?.range?.length > 0 && (
-            <SetupHint>
-              {t(SUMMARY_KEYS[kind], { count: repeatInfo.range.length })}
-            </SetupHint>
-          )}
-        </div>
-      )}
-    </SetupToggle>
+            {kind === "constant" && (
+              <SetupSubField label={t("repeat_count")} htmlFor={countId}>
+                <input
+                  id={countId}
+                  type="number"
+                  min={REPEAT_CONSTANT_MIN}
+                  max={REPEAT_NUMBER_MAX}
+                  value={countDraft ?? count}
+                  onChange={(e) => setCountDraft(e.target.value)}
+                  onBlur={onCountBlur}
+                  className={`${setupFieldStyles.input} ${setupFieldStyles.inputShort}`}
+                />
+              </SetupSubField>
+            )}
+
+            {kind !== "constant" && sources.length > 0 && (
+              <SetupSelect
+                id={sourceId}
+                aria-label={t("repeat_source_placeholder")}
+                value={
+                  sources.some((s) => s.code === sourceCode) ? sourceCode : ""
+                }
+                onChange={onSource}
+              >
+                <option value="">{t("repeat_source_placeholder")}</option>
+                {sources.map((s) => (
+                  <option key={s.code} value={s.code}>
+                    {s.label}
+                  </option>
+                ))}
+              </SetupSelect>
+            )}
+
+            {kind !== "constant" && !sources.some((s) => s.code === sourceCode) && (
+              <SetupHint warning>{t("repeat_no_source")}</SetupHint>
+            )}
+
+            {kind === "number" && sourceCode && (
+              <SetupSubField label={t("repeat_max")} htmlFor={maxId}>
+                <input
+                  id={maxId}
+                  type="number"
+                  min={1}
+                  max={REPEAT_NUMBER_MAX}
+                  value={max}
+                  onChange={onMax}
+                  className={`${setupFieldStyles.input} ${setupFieldStyles.inputShort}`}
+                />
+              </SetupSubField>
+            )}
+
+            {kind === "mcq" && sourceCode && sourceHasOther && (
+              <SetupSubToggle
+                label={t("repeat_include_other")}
+                checked={carryOther}
+                onChange={onCarryOther}
+              />
+            )}
+
+            {repeatInfo?.range?.length > 0 && (
+              <SetupHint>
+                {t(SUMMARY_KEYS[kind], { count: repeatInfo.range.length })}
+              </SetupHint>
+            )}
+          </div>
+        )}
+      </SetupToggle>
+      {modal}
+    </>
   );
 }
 
