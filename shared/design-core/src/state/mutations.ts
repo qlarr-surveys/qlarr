@@ -170,6 +170,9 @@ export function buildDesignState(state, payload) {
       state[key] = newState[key];
     }
   });
+  if (state.versionDto?.surveyId !== response.versionDto?.surveyId) {
+    state.designMode = DESIGN_SURVEY_MODE.DESIGN;
+  }
   state.versionDto = response.versionDto;
   state.componentIndex = response.designerInput.componentIndexList;
   // Keep the engine's `repeatInfo` verbatim — it carries the up-to-date derived

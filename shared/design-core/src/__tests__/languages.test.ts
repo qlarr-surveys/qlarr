@@ -13,13 +13,13 @@ import { LANGUAGE_DEF } from "../constants/language";
 import { DESIGN_SURVEY_MODE } from "../constants/designMode";
 import sample from "./fixtures/sample-survey.json";
 
-const load = (state = {}, survey = {}) =>
+const load = (state = {}, survey = {}, surveyId = "S1") =>
   buildDesignState(state, {
     designerInput: {
       state: { ...structuredClone(sample), Survey: { ...structuredClone(sample.Survey), ...survey } },
       componentIndexList: [],
     },
-    versionDto: { version: 1, subVersion: 1 },
+    versionDto: { surveyId, version: 1, subVersion: 1 },
   });
 
 const codes = (state) => state.langInfo.languagesList.map((l) => l.code);
@@ -154,5 +154,23 @@ describe("the translation workspace", () => {
     expect(state.setup).toBeUndefined();
     expect(state.langInfo.lang).toBe("en");
     expect(state.langInfo.onMainLang).toBe(true);
+  });
+
+  it("stays open when the same survey is loaded again", () => {
+    const state = load();
+    setDesignModeToLang(state);
+
+    load(state);
+
+    expect(state.designMode).toBe(DESIGN_SURVEY_MODE.LANGUAGES);
+  });
+
+  it("closes when a different survey is loaded", () => {
+    const state = load();
+    setDesignModeToLang(state);
+
+    load(state, {}, "S2");
+
+    expect(state.designMode).toBe(DESIGN_SURVEY_MODE.DESIGN);
   });
 });
