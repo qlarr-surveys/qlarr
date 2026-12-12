@@ -4,9 +4,7 @@ import { extname } from "node:path";
 import { PassThrough, Readable } from "node:stream";
 import { ZipFile } from "yazl";
 import { wallClockInZone } from "../../common/datetime";
-import { stripTags } from "../../common/strip-tags";
 import { EngineService } from "../../engine/engine.service";
-import { ComponentIndex, ResponseField } from "../../engine/engine.types";
 import {
   FILE_HELPER,
   FileHelper,
@@ -14,13 +12,18 @@ import {
 import { SurveyFolder } from "../../integrations/filesystem/survey-folder";
 import {
   CalculatedValue,
-  exportCell,
   resolveCalculations,
   validCalculations,
 } from "../calculations/calculation-values";
 import { CalculationsRepository } from "../calculations/calculations.repository";
 import { DesignService } from "../design/design.service";
 import { buildCodeIndex } from "./code-index";
+import { exportTable } from "./export-table";
+import {
+  resolveLabels,
+  resolveListAndEnumValues,
+  valueDataTypes,
+} from "./value-labels";
 import { ResponseDetailRow, ResponseRepository } from "./response.repository";
 import {
   ExportOptions,
@@ -37,6 +40,7 @@ import {
   ResponseNotFoundException,
   SizeLimitExceededException,
 } from "./response.exceptions";
+import { LiveTablesService } from '../live-tables/live-tables.service';
 
 const ADDITIONAL_COL_NAMES = [
   "index",
@@ -77,6 +81,7 @@ export class ResponseService {
     private readonly design: DesignService,
     private readonly engine: EngineService,
     private readonly calculations: CalculationsRepository,
+    private readonly live: LiveTablesService,
   ) {}
 
   /**
@@ -125,53 +130,17 @@ export class ResponseService {
     if (!responses.length) return null;
 
     const processed = await this.design.getProcessedSurvey(surveyId, true);
-    const schema = processed.output.schema;
-    const fields = options.textValues
-      ? this.valueFieldsInDesignOrder(
-          schema,
-          processed.output.componentIndexList,
-        )
-      : schema;
-    const keys = fields.map(
-      (f) => `${f.componentCode}.${String(f.columnName).toLowerCase()}`,
+    const calculations = await this.calculations.find(surveyId);
+    const table = exportTable(
+      this.engine,
+      processed.output,
+      calculations?.calculations ?? [],
+      options,
     );
-
-    const labels =
-      options.textValues || options.textHeaders
-        ? this.exportLabels(processed.output.survey)
-        : {};
-    const colNames = options.textHeaders
-      ? this.textHeaders(fields, processed.output.componentIndexList, labels)
-      : keys;
-
-    const dataTypeByCode = valueDataTypes(schema);
-    // Per column, not per cell: the split recompiles a regex on every call.
-    const questionCodes = options.textValues
-      ? fields.map((f) => this.engine.splitToComponentCodes(f.componentCode)[0])
-      : [];
-    const cellFor = (
-      values: Record<string, unknown>,
-      { componentCode }: ResponseField,
-      key: string,
-      questionCode: string,
-    ) => {
-      if (!options.textValues) return values[key] ?? null;
-      return (
-        resolveListAndEnumValues(
-          values[key],
-          questionCode,
-          dataTypeByCode[componentCode],
-          labels,
-        ) ?? ""
-      );
-    };
-
-    const calculated = await this.calculationsFor(surveyId);
     const inZone = wallClockInZone(options.timeZone);
     const finalCols = [
       ...ADDITIONAL_COL_NAMES,
-      ...colNames,
-      ...calculated.columns.map((c) => c.label),
+      ...table.columns.map((c) => c.header),
     ];
     const rows = responses.map((r) => [
       r.index,
@@ -180,67 +149,11 @@ export class ResponseService {
       r.submitDate && inZone(r.submitDate),
       r.lang,
       r.values["Survey.disqualified"] ?? false,
-      ...fields.map((f, i) => cellFor(r.values, f, keys[i], questionCodes[i])),
-      ...calculationCells(
-        calculated.columns.length,
-        calculated.resolve(r.submitDate, r.computations),
-      ),
+      ...table.cells(r),
     ]);
     return format === "XLSX"
       ? exportXlsx(rows, finalCols)
       : exportCsv(rows, finalCols);
-  }
-
-  /**
-   * The schema's `.value` fields, ordered by the component's position in the
-   * design's component index. Driving this from the schema rather than the
-   * responses in range keeps the column set stable and complete across export
-   * chunks.
-   */
-  private valueFieldsInDesignOrder(
-    schema: ResponseField[],
-    componentIndexList: ComponentIndex[],
-  ): ResponseField[] {
-    const order = componentIndexList.map((c) => c.code);
-    return schema
-      .filter((f) => String(f.columnName) === "VALUE")
-      .sort(
-        (a, b) =>
-          order.indexOf(a.componentCode) - order.indexOf(b.componentCode),
-      );
-  }
-
-  // non-empty, then strip HTML, then collapse `{{ pipe refs }}` to a literal `{{...}}`
-  private exportLabels(
-    survey: Record<string, unknown>,
-  ): Record<string, string> {
-    const labels: Record<string, string> = {};
-    for (const [code, value] of Object.entries(this.resolveLabels(survey))) {
-      labels[code] = value.replace(/\{\{.*?\}\}/g, "{{...}}");
-    }
-    return labels;
-  }
-
-  private textHeaders(
-    fields: ResponseField[],
-    componentIndexList: ComponentIndex[],
-    labels: Record<string, string>,
-  ): string[] {
-    const indexList = buildCodeIndex(componentIndexList);
-    return fields.map((f) => {
-      const componentCodes = this.engine
-        .splitToComponentCodes(f.componentCode)
-        .map((_, i, arr) => arr.slice(0, i + 1).join(""));
-      const componentLabels = componentCodes
-        .map((e) => labels[e])
-        .filter((e) => e);
-      const header =
-        indexList[componentCodes[0]] + " " + componentLabels.join(" - ");
-      const column = String(f.columnName);
-      return column === "VALUE"
-        ? header
-        : `${header} [${column.toLowerCase()}]`;
-    });
   }
 
   async getSummary(
@@ -433,7 +346,7 @@ export class ResponseService {
     const row = await this.responseWithSurveyorName(responseId);
     const processed = await this.design.getProcessedSurvey(row.surveyId, false);
     const indexList = buildCodeIndex(processed.output.componentIndexList);
-    const labels = this.resolveLabels(processed.output.survey);
+    const labels = resolveLabels(this.engine, processed.output.survey);
     const dataTypeByCode = valueDataTypes(processed.output.schema);
     const sorted = this.engine.sortChildren(
       processed.output.componentIndexList,
@@ -501,7 +414,7 @@ export class ResponseService {
     const row = await this.responseWithSurveyorName(responseId);
     const processed = await this.design.getProcessedSurvey(row.surveyId, false);
     const indexList = buildCodeIndex(processed.output.componentIndexList);
-    const labels = this.resolveLabels(processed.output.survey);
+    const labels = resolveLabels(this.engine, processed.output.survey);
     const dataTypeByCode = valueDataTypes(processed.output.schema);
 
     return row.events.map((event) => {
@@ -534,24 +447,9 @@ export class ResponseService {
     return row;
   }
 
-  /** Component code → plain-text label for the survey's default language. */
-  private resolveLabels(
-    survey: Record<string, unknown>,
-  ): Record<string, string> {
-    const lang =
-      (survey.defaultLang as { code?: string } | undefined)?.code ?? "en";
-    const labels: Record<string, string> = {};
-    for (const [code, value] of Object.entries(
-      this.engine.labels(survey, lang),
-    )) {
-      if (value !== "") labels[code] = stripTags(value); // non-empty, then strip HTML
-    }
-    return labels;
-  }
-
   /** Delete a response and every file attached to it. */
   async deleteResponse(surveyId: string, responseId: string): Promise<void> {
-    if (!(await this.responses.exists(responseId))) {
+    if (!(await this.responses.existsInSurvey(surveyId, responseId))) {
       throw new ResponseNotFoundException();
     }
 
@@ -561,6 +459,7 @@ export class ResponseService {
       await this.files.delete(surveyId, folder, file.name);
     }
     await this.responses.deleteById(responseId);
+    await this.live.onDeleted(surveyId, responseId);
   }
 }
 
@@ -666,66 +565,4 @@ function buildResponseValue(
     );
   }
   return { key, code, value };
-}
-
-
-export function resolveListAndEnumValues(
-  raw: unknown,
-  questionCode: string,
-  dataType: unknown,
-  labels: Record<string, string>,
-): unknown {
-  const toLabel = (code: unknown) => labels[questionCode + String(code)] ?? code;
-  const type = dataTypeName(dataType);
-  // An unanswered enum stores an empty string; resolving it would land on
-  // `labels[questionCode]` (the question's own label) instead of an answer, so
-  // leave it empty for the caller's empty-value filter to drop.
-  if (type === "enum" && typeof raw === "string" && raw !== "")
-    return toLabel(raw);
-  if (type === "list" && Array.isArray(raw)) return raw.map(toLabel).join(", ");
-  return raw;
-}
-
-/**
- * componentCode → `dataType` for every `VALUE` field in the response schema, so
- * cells/response values can resolve choice answer codes to their labels.
- */
-export function valueDataTypes(
-  schema: ResponseField[],
-): Record<string, unknown> {
-  const byCode: Record<string, unknown> = {};
-  for (const f of schema) {
-    if (String(f.columnName) === "VALUE") byCode[f.componentCode] = f.dataType;
-  }
-  return byCode;
-}
-
-/**
- * Schema `dataType` is either a bare string (`"string"`, `"double"`, …) or an
- * object with a `type` discriminator (`{type:"enum",…}` / `{type:"list",…}`).
- * Normalize both to the lowercase type name.
- */
-function dataTypeName(dataType: unknown): string | undefined {
-  if (typeof dataType === "string") return dataType.toLowerCase();
-  if (
-    dataType &&
-    typeof dataType === "object" &&
-    typeof (dataType as { type?: unknown }).type === "string"
-  ) {
-    return (dataType as { type: string }).type.toLowerCase();
-  }
-  return undefined;
-}
-
-/**
- * One export cell per calculation: the resolved cells for a completed response,
- * or empty cells for an incomplete one (which has no calculations).
- */
-function calculationCells(
-  count: number,
-  calculated: CalculatedValue[],
-): unknown[] {
-  return calculated.length > 0
-    ? calculated.map(exportCell)
-    : Array.from({ length: count }, () => "");
 }

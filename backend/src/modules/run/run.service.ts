@@ -17,6 +17,7 @@ import {
   SurveyDesignWithErrorException,
 } from './run.exceptions';
 import { stringIndex, validateClientTimeSkew } from './run.helpers';
+import { LiveTablesService } from '../live-tables/live-tables.service';
 
 type SurveyMode = 'ONLINE' | 'OFFLINE';
 
@@ -34,6 +35,7 @@ export class RunService {
     private readonly navigation: NavigationService,
     private readonly responses: ResponseRepository,
     @Inject(FILE_HELPER) private readonly files: FileHelper,
+    private readonly live: LiveTablesService,
   ) {}
 
   async start(
@@ -169,6 +171,7 @@ export class RunService {
 
     response.navigationIndex = navIndex;
     response.lang = result.lang.code;
+    const newlySubmitted = isEnd && response.submitDate == null && !preview;
     if (isEnd) response.submitDate ??= nowUtcString();
     response.values = result.navigationJsonOutput.toSave;
     response.preview = preview;
@@ -183,6 +186,7 @@ export class RunService {
         response.events,
       );
     }
+    if (newlySubmitted) void this.live.onSubmitted(surveyId, req.responseId);
 
     return toRunDto(req.responseId, result, processed.survey);
   }

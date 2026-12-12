@@ -1,4 +1,5 @@
 import { useDispatch } from "react-redux";
+import ApiKeyService from "~/services/ApiKeyService";
 import AuthService from "~/services/AuthService";
 import DesignService from "~/services/DesignService";
 import RunService from "~/services/RunService";
@@ -9,6 +10,8 @@ export function useService(serviceType) {
   const dispatch = useDispatch();
 
   switch (serviceType) {
+    case "apiKey":
+      return new ApiKeyService(dispatch);
     case "auth":
       return new AuthService(dispatch);
     case "design":

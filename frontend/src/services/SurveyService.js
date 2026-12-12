@@ -256,6 +256,27 @@ class SurveyService extends BaseService {
     );
     return response.data;
   }
+
+  async listWebhooks(surveyId) {
+    const response = await this.handleRequest(() =>
+      authenticatedApi.get(`/survey/${surveyId}/webhooks`)
+    );
+    return response.data;
+  }
+
+  async addWebhook(surveyId, data) {
+    const response = await this.handleRequest(() =>
+      authenticatedApi.post(`/survey/${surveyId}/webhooks`, data)
+    );
+    return response.data;
+  }
+
+  async deleteWebhook(surveyId, id) {
+    const response = await this.handleRequest(() =>
+      authenticatedApi.delete(`/survey/${surveyId}/webhooks/${id}`)
+    );
+    return response.data;
+  }
 }
 
 export default SurveyService;

@@ -5,6 +5,7 @@ import { NAMESPACES } from "~/hooks/useNamespaceLoader";
 import SurveyQuota from "~/components/manage/SurveyQuota";
 import GroupQuotas from "~/components/manage/GroupQuotas";
 import ExportSurvey from "~/components/manage/ExportSurvey";
+import SurveyWebhooks from "~/components/manage/SurveyWebhooks";
 import NavigationSettings from "~/components/manage/NavigationSettings";
 import { isSurveyAdmin } from "~/constants/roles";
 import { SURVEY_STATUS } from "~/constants/survey";
@@ -22,6 +23,7 @@ const SECTION_IDS = [
   "privacy",
   "navigation",
   "quotas",
+  "webhooks",
   "export",
 ];
 
@@ -101,6 +103,13 @@ function EditSurvey({ onPublish }) {
           )}
         </>
       ),
+    },
+    {
+      id: "webhooks",
+      // Throwaway prototype: English-only.
+      title: "Webhooks",
+      hint: "Send each submitted or deleted response to a URL (Make, n8n, your own endpoint).",
+      content: <SurveyWebhooks />,
     },
     {
       id: "export",

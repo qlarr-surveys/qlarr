@@ -30,6 +30,7 @@ const ResetPasswordView = lazy(() => import("./pages/manage/ResetPassword"));
 const Dashboard = lazy(() => import("./pages/manage/Dashboard"));
 const LoginView = lazy(() => import("./pages/manage/Login"));
 const ManageUsers = lazy(() => import("./pages/manage/ManageUsers"));
+const ApiKeys = lazy(() => import("./pages/manage/ApiKeys"));
 const ProfileView = lazy(() => import("./pages/manage/Profile"));
 const RunSurvey = lazy(() => import("./pages/RunSurvey"));
 
@@ -190,6 +191,20 @@ function Web() {
               <ForceRole roles={[ROLES.SUPER_ADMIN]}>
                 <ManagePageWrapper headerOptions={HEADER_OPTIONS.GENERAL} allowSmallScreens>
                   <ManageUsers />
+                </ManagePageWrapper>
+              </ForceRole>
+            </PrivateComponent>
+          </Suspense>
+        }
+      />
+      <Route
+        path={routes.apiKeys}
+        element={
+          <Suspense fallback={<LoadingIndicator />}>
+            <PrivateComponent>
+              <ForceRole roles={[ROLES.SUPER_ADMIN]}>
+                <ManagePageWrapper headerOptions={HEADER_OPTIONS.GENERAL}>
+                  <ApiKeys />
                 </ManagePageWrapper>
               </ForceRole>
             </PrivateComponent>
