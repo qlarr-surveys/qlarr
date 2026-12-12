@@ -285,16 +285,38 @@ function RunSurvey({
         `[data-code="${pendingScrollTarget}"]`,
       );
       if (el) {
-        const container = getClosestScrollableParent(el);
-        if (container && container !== document.documentElement) {
-          scrollToCenter(container, el);
-        }
-        // No scrollable ancestor → content already fits the viewport, so the
-        // element is visible without scrolling. Skip rather than call
-        // el.scrollIntoView, which propagates to the parent window when this
-        // runs inside the preview iframe and pushes the preview-mode-tabs
-        // off-screen.
         setPendingScrollTarget(null);
+        // Content above the target can still be rendering (images, fonts,
+        // late-mounting components) and push it down, so re-scroll on every
+        // resize until the page settles or the respondent takes over.
+        let quietTimer;
+        const stop = () => {
+          clearTimeout(quietTimer);
+          observer.disconnect();
+          userEvents.forEach((e) => window.removeEventListener(e, stop));
+        };
+        const observer = new ResizeObserver(() => {
+          if (cancelled) return stop();
+          const container = getClosestScrollableParent(el);
+          if (container && container !== document.documentElement) {
+            scrollToCenter(container, el);
+          }
+          // No scrollable ancestor → content already fits the viewport, so the
+          // element is visible without scrolling. Skip rather than call
+          // el.scrollIntoView, which propagates to the parent window when this
+          // runs inside the preview iframe and pushes the preview-mode-tabs
+          // off-screen.
+          clearTimeout(quietTimer);
+          quietTimer = setTimeout(stop, 1000);
+        });
+        const userEvents = ["wheel", "touchstart", "keydown"];
+        userEvents.forEach((e) =>
+          window.addEventListener(e, stop, { passive: true }),
+        );
+        // Observing fires once immediately, which does the first scroll.
+        containerRef.current
+          .querySelectorAll("[data-code]")
+          .forEach((node) => observer.observe(node));
         return;
       }
       if (i >= delays.length) {

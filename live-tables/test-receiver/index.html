@@ -1,0 +1,143 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Live tables tester</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 0; display: grid; grid-template-columns: 1fr 1fr; height: 100vh; }
+  section { padding: 16px; overflow: auto; }
+  section + section { border-left: 1px solid #ddd; background: #fafafa; }
+  h2 { margin: 0 0 12px; font-size: 16px; }
+  fieldset { border: 1px solid #ddd; margin: 0 0 12px; padding: 8px 12px; }
+  label { margin-right: 12px; }
+  input[type=text], input[type=password] { width: 260px; }
+  button { margin: 4px 4px 4px 0; }
+  pre { background: #fff; border: 1px solid #ddd; padding: 8px; white-space: pre-wrap; word-break: break-all; font-size: 12px; }
+  .ok { color: green; } .bad { color: #c00; } .muted { color: #888; }
+</style>
+</head>
+<body>
+<section>
+  <h2>Public API</h2>
+  <fieldset>
+    <label>API key <input id="key" type="password"></label>
+    <button onclick="call('GET', '/me')">Me</button>
+    <button onclick="loadSurveys()">Surveys</button>
+  </fieldset>
+  <fieldset>
+    <label>Survey <select id="survey"></select></label><br>
+    <button onclick="call('GET', `/surveys/${sid()}/fields`)">Fields</button>
+    <button onclick="responses()">Responses</button>
+    <button onclick="call('GET', `/surveys/${sid()}/deleted${q({ since: val('since') })}`)">Deleted</button><br>
+    <label>since <input id="since" type="text" placeholder="2026-12-01T00:00:00Z" style="width:200px"></label>
+    <label>limit <input id="limit" type="text" value="100" style="width:50px"></label>
+    <label><input id="latest" type="checkbox"> latest</label>
+  </fieldset>
+  <fieldset>
+    <label><input id="evSubmitted" type="checkbox" checked> submitted</label>
+    <label><input id="evDeleted" type="checkbox" checked> deleted</label>
+    <button onclick="subscribe()">Subscribe</button><br>
+    <label>Webhook id <input id="hookId" type="text"></label>
+    <button onclick="call('DELETE', `/webhooks/${val('hookId')}`)">Unsubscribe</button>
+  </fieldset>
+  <div id="status" class="muted"></div>
+  <pre id="out"></pre>
+</section>
+<section>
+  <h2>Received webhooks</h2>
+  <fieldset>
+    <label>Reply with <select id="reply" onchange="setReply()">
+      <option value="200">200</option>
+      <option value="500">500 (retries)</option>
+      <option value="410">410 (unsubscribe)</option>
+    </select></label>
+    <button onclick="fetch('/events', { method: 'DELETE' }).then(poll)">Clear</button>
+  </fieldset>
+  <fieldset>
+    <div class="muted">Webhook added in the survey settings: use URL <code id="adminUrl"></code> and paste its secret.</div>
+    <label>Secret <input id="adminSecret" type="text"></label>
+    <button onclick="saveAdminSecret()">Save</button>
+  </fieldset>
+  <div id="events"></div>
+</section>
+<script>
+const $ = (id) => document.getElementById(id);
+const val = (id) => $(id).value.trim();
+const sid = () => val('survey');
+const q = (params) => {
+  const s = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
+  return s ? `?${s}` : '';
+};
+const adminUrl = `${location.origin}/hook/admin`;
+$('adminUrl').textContent = adminUrl;
+try { $('key').value = localStorage.getItem('apiKey') ?? ''; } catch {}
+$('key').onchange = () => { try { localStorage.setItem('apiKey', val('key')); } catch {} loadSurveys(); };
+if (val('key')) loadSurveys();
+
+async function call(method, path, body) {
+  const started = performance.now();
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers: { 'x-api-key': val('key') },
+    body: body && JSON.stringify(body),
+  });
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch { data = text; }
+  $('status').textContent = `${method} ${path} → ${res.status} (${Math.round(performance.now() - started)} ms)`;
+  $('status').className = res.ok ? 'ok' : 'bad';
+  $('out').textContent = JSON.stringify(data, null, 2);
+  return res.ok ? data : null;
+}
+
+async function loadSurveys() {
+  const surveys = await call('GET', '/surveys');
+  if (!surveys) return;
+  $('survey').innerHTML = surveys
+    .map((s) => `<option value="${s.id}">${s.name} (${s.status})</option>`)
+    .join('');
+}
+
+function responses() {
+  call('GET', `/surveys/${sid()}/responses${q({
+    since: val('since'), limit: val('limit'), latest: $('latest').checked && 'true',
+  })}`);
+}
+
+async function subscribe() {
+  const events = [
+    $('evSubmitted').checked && 'response.submitted',
+    $('evDeleted').checked && 'response.deleted',
+  ].filter(Boolean);
+  const tag = Math.random().toString(16).slice(2, 10);
+  const sub = await call('POST', `/surveys/${sid()}/webhooks`, { url: `${location.origin}/hook/${tag}`, events });
+  if (sub) $('hookId').value = sub.id;
+}
+
+async function saveAdminSecret() {
+  await fetch('/secrets', { method: 'POST', body: JSON.stringify({ tag: 'admin', secret: val('adminSecret') }) });
+}
+
+async function setReply() {
+  await fetch('/reply-status', { method: 'POST', body: JSON.stringify({ status: val('reply') }) });
+}
+
+let seen = -1;
+async function poll() {
+  const { events, replyStatus } = await (await fetch('/events')).json();
+  $('reply').value = String(replyStatus);
+  if (events.length === seen) return;
+  seen = events.length;
+  $('events').innerHTML = events.map((e) => {
+    const sig = e.verified === null ? '<span class="muted">no secret</span>'
+      : e.verified ? '<span class="ok">signature ok</span>' : '<span class="bad">bad signature</span>';
+    const pre = document.createElement('pre');
+    pre.textContent = JSON.stringify(e.payload, null, 2);
+    return `<div><b>${e.payload?.event ?? '?'}</b> · ${e.receivedAt} · hook ${e.tag} · ${sig} · replied ${e.replied}${pre.outerHTML}</div>`;
+  }).join('');
+}
+setInterval(poll, 2000);
+poll();
+</script>
+</body>
+</html>

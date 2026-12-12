@@ -1,0 +1,82 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.itemText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.url {
+  font: 500 13px/18px Rubik, sans-serif;
+  color: #1b2150;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font: 400 11.5px/16px Rubik, sans-serif;
+  color: #6b7293;
+}
+
+.addRow {
+  display: flex;
+  gap: 8px;
+}
+
+.events {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  font: 400 12.5px/1 Rubik, sans-serif;
+  color: #1b2150;
+}
+
+.event {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.secret {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #fff7e6;
+  font: 400 12px/17px Rubik, sans-serif;
+  color: #5c3d00;
+}
+
+.secretValue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+
+.iconButton {
+  display: inline-flex;
+  padding: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #6b7293;
+  cursor: pointer;
+}
+
+.iconButton:hover {
+  background: #f4f6fc;
+  color: #1b2150;
+}
