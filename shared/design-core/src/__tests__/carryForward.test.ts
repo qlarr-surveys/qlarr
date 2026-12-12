@@ -361,6 +361,44 @@ describe("updateCarryForward / disableCarryForward", () => {
     });
     expect(state[`${target}A1`].content.en.label).not.toBe("<p>Changed</p>");
   });
+
+  it("drops the carried Other on disable and keeps the regular options", () => {
+    const state = freshState();
+    const target = addChoiceTarget(state, "scq");
+    enableCarryForward(state, {
+      targetCode: target,
+      sourceCode: SOURCE,
+      carryOther: true,
+    });
+    expect(childCodes(state, target)).toContain("Aother");
+
+    disableCarryForward(state, { targetCode: target });
+
+    expect(childCodes(state, target)).toEqual([
+      "A1", "A2", "A3", "A4", "A5", "A6", "A7",
+    ]);
+    expect(state[`${target}Aother`]).toBeUndefined();
+  });
+
+  it("drops the carried Other column of an array on disable", () => {
+    const state = freshState();
+    enableCarryForward(state, {
+      targetCode: ARRAY,
+      sourceCode: SOURCE,
+      axis: "columns",
+      carryOther: true,
+    });
+    const columns = () =>
+      state[ARRAY].children
+        .filter((c) => state[c.qualifiedCode].type === "column")
+        .map((c) => c.code);
+    expect(columns()).toHaveLength(8);
+
+    disableCarryForward(state, { targetCode: ARRAY, axis: "columns" });
+
+    expect(columns()).toEqual(["Ac1", "Ac2", "Ac3", "Ac4", "Ac5", "Ac6", "Ac7"]);
+    expect(state[`${ARRAY}Ac8`]).toBeUndefined();
+  });
 });
 
 describe("converting the source type", () => {
