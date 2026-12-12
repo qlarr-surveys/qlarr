@@ -8,6 +8,7 @@ import {
   Person,
 } from "@mui/icons-material";
 import GroupsIcon from "@mui/icons-material/Groups";
+import VpnKeyIcon from "@mui/icons-material/VpnKey";
 import TokenService from "~/services/TokenService";
 import styles from "./Header.module.css";
 import { LanguageSelector } from "../LanguageSelector";
@@ -197,6 +198,29 @@ export const Header = ({ headerOptions }) => {
                     <span>{t("profile.manage_users")}</span>
                     <GroupsIcon sx={{ color: "#16205b", width: 25, height: 25 }} />
                   </Box>
+                  {isSuperAdmin() && (
+                    <Box
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        handleClose();
+                        nav(routes.apiKeys);
+                      }}
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        padding: "12px 16px",
+                        cursor: "pointer",
+                        "&:hover": {
+                          backgroundColor: "#f5f5f5",
+                        },
+                      }}
+                    >
+                      <span>API keys</span>
+                      <VpnKeyIcon sx={{ color: "#16205b", width: 25, height: 25 }} />
+                    </Box>
+                  )}
                   <Box
                     onClick={(event) => {
                       event.preventDefault();

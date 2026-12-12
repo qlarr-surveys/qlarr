@@ -1,7 +1,7 @@
 import {
   resolveListAndEnumValues,
   valueDataTypes,
-} from '../src/modules/responses/response.service';
+} from '../src/modules/responses/value-labels';
 
 // labels keyed as the engine emits them: `<rootQuestion><answerCode>`. For an
 // scq/mcq the root IS the question (`Q1A2`); for an array the columns live under

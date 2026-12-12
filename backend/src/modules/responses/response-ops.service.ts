@@ -31,6 +31,7 @@ import {
   ResponseAlreadySyncedException,
   ResponseNotFoundException,
 } from './response.exceptions';
+import { LiveTablesService } from '../live-tables/live-tables.service';
 
 interface UploadedFile {
   originalname: string;
@@ -72,6 +73,7 @@ export class ResponseOpsService {
     private readonly design: DesignService,
     private readonly engine: EngineService,
     private readonly quotas: QuotaService,
+    private readonly live: LiveTablesService,
   ) {}
 
   /**
@@ -142,6 +144,7 @@ export class ResponseOpsService {
       data.values ?? {},
       data.events ?? [],
     );
+    void this.live.onSubmitted(surveyId, responseId);
 
     const quotaCodes = quotaDefinitions(processed.output.survey).map((quota) => quota.code);
     return this.responseCount(surveyId, currentUserId, quotaCodes);
