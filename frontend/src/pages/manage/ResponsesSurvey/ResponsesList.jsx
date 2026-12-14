@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { NAMESPACES } from "~/hooks/useNamespaceLoader";
 import { Alert, CircularProgress, Skeleton, Snackbar } from "@mui/material";
@@ -104,7 +104,9 @@ function ResponsesList({ refreshKey, onTotalChange }) {
 
   const [fetching, setFetching] = useState(true);
   const [status, setStatus] = useState("all");
-  const [surveyor, setSurveyor] = useState(null);
+  const [surveyor, setSurveyor] = useState(
+    () => searchParams.get("surveyor") || null,
+  );
 
   const [allResponse, setAllResponse] = useState(null);
   const [responseId, setResponseId] = useState(() => {
@@ -123,6 +125,19 @@ function ResponsesList({ refreshKey, onTotalChange }) {
     setSearchParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    if ((searchParams.get("surveyor") || null) === surveyor) return;
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (surveyor) next.set("surveyor", surveyor);
+        else next.delete("surveyor");
+        return next;
+      },
+      { replace: true },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [surveyor]);
   const [selected, setSelected] = useState(null);
   const [activeTab, setActiveTab] = useState(0);
   const [eventsData, setEventsData] = useState(null);
@@ -413,6 +428,17 @@ function ResponsesList({ refreshKey, onTotalChange }) {
     fetchResponses();
   }, [paging, status, surveyor]);
 
+  useEffect(() => {
+    if (!surveyor) return;
+    surveyService
+      .allResponse(surveyId, 1, 1, "all", null, false)
+      .then((data) => {
+        if (data) onTotalChange?.(data.totalCount);
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Refetch the page and the open response when the parent asks (refreshKey
   // changes; 0 is the first render, already fetched above). The page fetch
   // may deselect the response meanwhile; only replace it if still open.
@@ -503,7 +529,7 @@ function ResponsesList({ refreshKey, onTotalChange }) {
   const onSurveyorClicked = (response) => {
     goToPage(1);
     setStatus("all");
-    setSurveyor(response.surveyorID || null);
+    setSurveyor(response.surveyorID ? String(response.surveyorID) : null);
   };
 
   if (fetching && !allResponse) {
@@ -588,13 +614,30 @@ function ResponsesList({ refreshKey, onTotalChange }) {
   const rangeTo = Math.min(lastPage * rowsPerPage, totalCount);
 
   const renderSurveyorLink = (response) => (
-    <button
-      type="button"
+    <Link
       className={styles.link}
-      onClick={() => onSurveyorClicked(response)}
+      to={{
+        search: new URLSearchParams({
+          ...(response.surveyorID && { surveyor: response.surveyorID }),
+          responseId: response.id,
+        }).toString(),
+      }}
+      onClick={(e) => {
+        if (
+          e.button !== 0 ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.altKey
+        ) {
+          return;
+        }
+        e.preventDefault();
+        onSurveyorClicked(response);
+      }}
     >
       {response.surveyorName}
-    </button>
+    </Link>
   );
 
   const renderExplorer = () => (
