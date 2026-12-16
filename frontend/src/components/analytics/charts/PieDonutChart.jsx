@@ -31,8 +31,7 @@ function PieTooltip(props) {
 }
 
 /**
- * A donut with its legend beside it, as the phase-3.3 analytics cards draw
- * it: slices parted by a 2px surface gap, and each option's share read from
+ * A donut with its legend beside it: slices parted by a 2px surface gap, and each option's share read from
  * the legend rather than printed on the slice. Callers with a legend of their
  * own (icons, images) pass showLegend={false} and get the donut alone.
  */

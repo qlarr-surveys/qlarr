@@ -15,7 +15,7 @@ import { availablePages, isSurveyAdmin } from "~/constants/roles";
 
 // Lucide draws on the rendered pixel grid rather than MUI's 24px one, so the
 // size is the icon's real size and the stroke is set with it. These two are
-// drawn at the phase-3.3 header's own values — 17 and 15 at lucide's full
+// drawn at the header's own values — 17 and 15 at lucide's full
 // stroke — rather than the editor's lighter 1.33: they sit alone on a white
 // band with no row of icons to match.
 const ICON_STROKE = 2;

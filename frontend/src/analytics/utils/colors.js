@@ -1,8 +1,8 @@
 // Chart color palettes for survey visualizations
 
-// Led by the phase-3.3 prototype's blue, green and orange. Its red comes
+// Led by blue, green and orange. Red comes
 // fifth, with violet between it and the orange, which it sits too close to
-// as a neighbour; its slate is left out, as it reads as "no data" gray. In
+// as a neighbour; slate is left out, as it reads as "no data" gray. In
 // this order every neighbouring pair passes the dataviz palette validator's
 // colour-blind, normal-vision and 3:1 contrast checks on white.
 const CHART_COLORS = [
@@ -21,7 +21,7 @@ export const STATUS_COLORS = {
   preview: '#6b7280',   // medium gray
 };
 
-// As the phase-3.3 NPS card draws them: passives recede to gray, so the eye
+// On the NPS card, passives recede to gray, so the eye
 // lands on the two ends.
 export const NPS_COLORS = {
   detractor: '#d9534f', // red (0-6)
