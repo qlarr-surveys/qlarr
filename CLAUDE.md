@@ -97,4 +97,4 @@ VITE_BE_URL=http://localhost:8080/
 
 ## Deployment
 - **Docker**: Multi-stage Dockerfile (Node 18 build → Nginx serve on port 80)
-- **Production**: Use the docker-compose from the backend repo to deploy both frontend and backend
+- **Production**: `deploy/docker-compose.prod.yml` (`docker-compose.demo.yml` runs the same images locally; `backend/docker-compose.dev.yml` is DB + Mailhog for development)

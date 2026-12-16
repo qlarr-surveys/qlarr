@@ -24,7 +24,7 @@ npm install
 npm run start:dev            # watch mode on PORT (default 8080)
 ```
 
-Copy `.env.example` to `.env` first; its defaults match `docker-compose.local.yml`.
+Copy `.env.example` to `.env` first; its defaults match `docker-compose.dev.yml`.
 On first startup, when the users table is empty, an admin is seeded:
 
 ```

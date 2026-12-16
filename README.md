@@ -34,9 +34,9 @@ Each app installs independently (its own `package-lock.json`) — there is no ro
 The easiest way to run the full stack locally is with Docker Compose:
 
 ```bash
-git clone https://github.com/qlarr-surveys/frontend.git qlarr
+git clone https://github.com/qlarr-surveys/qlarr.git qlarr
 cd qlarr/deploy
-docker-compose up
+docker compose -f docker-compose.demo.yml up
 ```
 
 See the [deployment guide](https://qlarr-surveys.github.io/docs/guides/deployment/local) for details. To run either app on its own for development, follow the setup in [`frontend/README.md`](frontend/README.md) or [`backend/README.md`](backend/README.md).

@@ -5,15 +5,17 @@ networks:
 volumes:
   db: {}
   survey-files: {}
+  caddy-data: {}
 
 services:
   caddy:
     container_name: 'qlarr-caddy'
-    image: public.ecr.aws/qlarr/frontend:d4aaf542b5eebe10620b2918c34358d43fb7fc16
+    image: public.ecr.aws/qlarr/frontend:latest
+    pull_policy: always
     environment:
       CADDY_FRONTEND_HOSTNAME: "${CADDY_FRONTEND_HOSTNAME}"
       CADDY_API_HOSTNAME: "${CADDY_API_HOSTNAME}"
-      VITE_PROTOCOL: "http"
+      VITE_PROTOCOL: "https"
       VITE_FRONT_END_HOST: "${CADDY_FRONTEND_HOSTNAME}"
       VITE_BE_URL: "https://${CADDY_API_HOSTNAME}"
     depends_on:
@@ -22,37 +24,60 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
+    volumes:
+      # TLS certificates; without it every recreate re-requests them from
+      # Let's Encrypt and soon hits its rate limit.
+      - caddy-data:/data
     networks:
       - docker-local_net
 
+  # The backend runs as the non-root `node` user (uid 1000); a fresh named volume
+  # mounts root-owned, so the boot-time storage write-probe would fail. Chown the
+  # survey-files volume before the backend starts.
+  storage-init:
+    container_name: 'qlarr-storage-init'
+    image: busybox:1.36
+    command: sh -c "chown -R 1000:1000 /var/qlarr/resources"
+    volumes:
+      - survey-files:/var/qlarr/resources
+
   backend-app:
     container_name: 'qlarr-backend'
-    image: public.ecr.aws/qlarr/backend:87959588d5cfd6ab65bd303124519f25ab411d78
-    ports:
-      - "8080:8080"
+    image: public.ecr.aws/qlarr/backend:latest
+    pull_policy: always
+    # No published port: Caddy reaches the backend on the Docker network.
     networks:
       - docker-local_net
     depends_on:
       postgres-db:
         condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
     restart: unless-stopped
     volumes:
       - survey-files:/var/qlarr/resources
     environment:
-      JWT_SECRET: "${JWT_SECRET}"
-      MAIL_HOST: "${MAIL_HOST}"
-      MAIL_PORT: "${MAIL_PORT}"
-      MAIL_SMTP_SSL: "${MAIL_SMTP_SSL}"
-      MAIL_SMTP_STARTTLS: "${MAIL_SMTP_STARTTLS}"
-      MAIL_USERNAME: "${MAIL_USERNAME}"
-      MAIL_PASSWORD: "${MAIL_PASSWORD}"
-      SPRING_PROFILES_ACTIVE: "docker"
-      DB_URL: "jdbc:postgresql://postgres-db:5432/qlarr"
+      # --- database ---
+      DB_HOST: "postgres-db"
+      DB_PORT: "5432"
+      DB_NAME: "${POSTGRES_DB:-qlarr}"
       DB_USER: "${POSTGRES_USER}"
-      FILE_SYSTEM_ROOT_FOLDER: "/var/qlarr/resources"
       DB_PASSWORD: "${POSTGRES_PASSWORD}"
+      DB_SSL: "false"
+      # --- auth & app ---
+      JWT_SECRET: "${JWT_SECRET}"
       FRONTEND_URL: "https://${CADDY_FRONTEND_HOSTNAME}"
       BACKEND_URL: "https://${CADDY_API_HOSTNAME}"
+      SEED_ADMIN_PASSWORD: "${SEED_ADMIN_PASSWORD}"
+      # --- local file storage (absolute path on the mounted volume) ---
+      FILE_SYSTEM_ROOT_FOLDER: "/var/qlarr/resources"
+      # --- mail (optional: with no MAIL_HOST, emails are logged, not sent) ---
+      MAIL_HOST: "${MAIL_HOST:-}"
+      MAIL_PORT: "${MAIL_PORT:-587}"
+      MAIL_SMTP_SSL: "${MAIL_SMTP_SSL:-false}"
+      MAIL_SMTP_STARTTLS: "${MAIL_SMTP_STARTTLS:-false}"
+      MAIL_USERNAME: "${MAIL_USERNAME:-}"
+      MAIL_PASSWORD: "${MAIL_PASSWORD:-}"
 
   postgres-db:
     container_name: 'postgres-db'
