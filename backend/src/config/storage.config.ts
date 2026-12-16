@@ -3,8 +3,7 @@ import { registerAs } from '@nestjs/config';
 export interface StorageConfig {
   /**
    * Root directory for survey files on local disk. Files are stored under
-   * `{rootFolder}/{surveyId}/{folder}/{filename}` (matches the Kotlin OSS
-   * FileSystemHelper layout, so an existing data directory is reused as-is).
+   * `{rootFolder}/{surveyId}/{folder}/{filename}`.
    */
   rootFolder: string;
 }

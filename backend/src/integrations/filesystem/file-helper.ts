@@ -15,12 +15,7 @@ export const FILE_HELPER = Symbol('FILE_HELPER');
  * bind S3) WITHOUT any caller changing — services depend only on this contract.
  *
  * Every file lives under the key `{surveyId}/{folder}/{filename}`;
- * implementations must preserve that layout so existing files stay addressable
- * across the migration.
- *
- * Scope note (migration): the ZIP export/import methods, media optimization on
- * upload, and `deleteUnusedResponseFiles` are added with their owning phases
- * (engine / media / responses); this contract covers the core object-store ops.
+ * implementations must preserve that layout so existing files stay addressable.
  */
 export interface FileHelper {
   /** Store raw bytes (already-decoded upload, unzip, generated content). */

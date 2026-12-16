@@ -61,11 +61,8 @@ interface FileToDownload {
 }
 
 /**
- * The engine-INDEPENDENT response operations (the parts that don't touch the
- * survey engine): the paginated response list and response deletion. Reading a
- * single response,
- * exports and analytics need the processed design schema and are deferred to
- * the engine phase.
+ * Response operations: the paginated list, reading a single response, exports,
+ * the summary and deletion.
  */
 @Injectable()
 export class ResponseService {

@@ -2,9 +2,7 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 
 /**
  * Survey domain exceptions. Each renders a `{ message, error }` body (where
- * `error` is the exception's class name) with a status matching the legacy
- * exception handler — so API responses stay consistent until the shared global
- * exception filter (plan §8) lands.
+ * `error` is the exception's class name) and its status.
  */
 class SurveyException extends HttpException {
   constructor(message: string, error: string, status: HttpStatus) {

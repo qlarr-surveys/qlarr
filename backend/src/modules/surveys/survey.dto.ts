@@ -117,9 +117,8 @@ export interface SurveysDto {
   surveys: SimpleSurveyDto[];
 }
 
-/** ≈ EditSurveyRequest. All fields optional; absent = keep current value.
- * `additionalLanguages` is accepted for wire-compat but only acted on by the
- * (engine-backed) design path, which isn't ported yet. */
+/** All fields optional; absent = keep current value. `additionalLanguages` is
+ * accepted but ignored; languages are edited in the design. */
 export class EditSurveyRequest {
   @IsOptional() @IsString() name?: string;
   @IsOptional() @IsString() startDate?: string | null;

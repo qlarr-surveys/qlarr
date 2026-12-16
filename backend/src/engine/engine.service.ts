@@ -34,7 +34,8 @@ const MASKED_SUFFIX = '.masked_value';
 /**
  * Thin binding to the Qlarr survey engine (≈ the engine's
  * `expressionmanager.SurveyProcessor`), backed by the `@qlarr/survey-engine`
- * npm package — the same KMP code the JVM runs, so output is authoritative.
+ * npm package — the engine's own Kotlin Multiplatform build, so output is
+ * authoritative.
  *
  * The ops that compile/evaluate survey-author JavaScript — `validate`,
  * `navigate`, `process`, `changeCode`, `validateCalculations`, `calculate` —

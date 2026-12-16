@@ -11,7 +11,7 @@ export class HealthController {
   @Public()
   @Get()
   health() {
-    return { status: 'ok', service: 'qlarr-backend', phase: 0 };
+    return { status: 'ok', service: 'qlarr-backend' };
   }
 
   /**

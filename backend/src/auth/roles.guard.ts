@@ -11,7 +11,7 @@ import { ROLES_KEY } from './roles.decorator';
 /**
  * Global authorization guard. Runs after JwtAuthGuard (so req.user is set).
  * A route with no @Roles() is unrestricted; otherwise the caller must hold at
- * least one required role (matches Spring's hasAnyAuthority).
+ * least one required role.
  */
 @Injectable()
 export class RolesGuard implements CanActivate {

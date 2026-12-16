@@ -50,8 +50,7 @@ function streamFile(res: Response, file: FileDownload, disposition?: string): vo
 /**
  * Response file up/download (engine-independent subset). The respondent-facing
  * attach up/download/remove are public (tenant from the survey); the offline-sync
- * routes are role-gated. `uploadOfflineSurveyResponse`
- * navigates via the engine and is deferred to Phase 5.
+ * routes are role-gated.
  */
 @Controller('survey')
 export class ResponseOpsController {
@@ -140,7 +139,7 @@ export class ResponseOpsController {
     @Body() body: UploadResponseRequestData,
     @CurrentUser() user: CurrentUserPrincipal,
   ): Promise<ResponseCountDto> {
-    // `startDate`/`submitDate` arrive as the legacy LocalDateTime array form (no
+    // `startDate`/`submitDate` arrive as the Android client's Jackson LocalDateTime array form (no
     // `@JsonFormat`) and are normalized by the transformer; only the events carry
     // `@JsonFormat` wall-clock `time`s, so those are the ones to validate here.
     assertEventTimes(body.events);

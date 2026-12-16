@@ -69,9 +69,8 @@ describe('navigation direction guards (allowJump / allowPrevious)', () => {
 /**
  * The resume-expiry guard: when `allowIncomplete` is false, a response may only
  * be resumed within `resumeExpiryMillis` of when THAT response started. This
- * fixes the inherited legacy bug where the check used `survey.startDate − now`
- * (inverted sign + wrong field), which made it dead code — see the DIVERGENCE
- * note on `timeSinceStartMillis`.
+ * guards against computing `survey.startDate − now` instead (inverted sign +
+ * wrong field), which would never fire — see the note on `timeSinceStartMillis`.
  *
  * Run with `preview: false` so the branch is reached. The survey is ACTIVE with
  * an open window, the version is valid, and NEXT is always allowed, so the only
