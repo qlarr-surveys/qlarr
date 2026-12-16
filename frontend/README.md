@@ -50,7 +50,7 @@ See the [deployment guide](https://qlarr-surveys.github.io/docs/guides/deploymen
 
 ### Local Development
 
-**Prerequisites:** Node.js 16+, npm
+**Prerequisites:** Node.js 22.12+, npm
 
 ```bash
 # Clone the repository
@@ -103,4 +103,4 @@ We welcome contributors! The easiest way to get involved:
 
 ## License
 
-Open-source — see [LICENSE](../LICENSE) for details.
+[AGPL-3.0](../LICENSE).

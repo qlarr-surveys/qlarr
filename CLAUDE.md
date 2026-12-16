@@ -25,6 +25,7 @@ The repo holds two independent apps plus shared orchestration:
 ```
 frontend/   # this React app (source, build config, Dockerfile) — details below
 backend/    # NestJS survey backend (its own package.json + lockfile)
+shared/     # design-core: survey editing logic shared by frontend and backend
 deploy/     # docker-compose + Caddy for deploying both
 .github/    # CI workflows
 ```
@@ -61,7 +62,7 @@ src/
 - Run frontend commands from `frontend/`, or from the repo root via the proxied scripts (`npm start`, `npm run build`, …)
 - **Package manager**: npm
 - **Node version**: 22.12+ (the backend requires it, for pg-boss; the root `concurrently` needs 18+)
-- Copy `.env.example` to `.env` and set `VITE_BE_URL` to point to the backend API
+- The frontend's backend URL is in `public/config.js` (`window.APP_CONFIG`, defaults to `http://localhost:8080`)
 
 ### Commands
 | Command | Purpose |
@@ -73,12 +74,10 @@ src/
 | `npm run build-android-debuggable` | Android debug build |
 | `npm run serve` | Preview production build |
 
-### Environment Variables
-```
-VITE_FRONT_END_HOST=localhost:3000
-VITE_PROTOCOL=http
-VITE_BE_URL=http://localhost:8080/
-```
+### Runtime Config
+`public/config.js` sets `window.APP_CONFIG` (`FRONT_END_HOST`, `PROTOCOL`, `BE_URL`).
+In the Docker image, `entrypoint.sh` rewrites it from `VITE_FRONT_END_HOST`,
+`VITE_PROTOCOL` and `VITE_BE_URL`.
 
 ## Code Conventions
 - **Components**: Functional only, `React.memo` for optimization, PascalCase file/folder names
@@ -96,5 +95,5 @@ VITE_BE_URL=http://localhost:8080/
 - Example: `fix: sidebar icon ripple area` or `feat: add new survey type`
 
 ## Deployment
-- **Docker**: Multi-stage Dockerfile (Node 18 build → Nginx serve on port 80)
+- **Docker**: Multi-stage Dockerfile (Node 24 build → Caddy serving on ports 80/443)
 - **Production**: `deploy/docker-compose.prod.yml` (`docker-compose.demo.yml` runs the same images locally; `backend/docker-compose.dev.yml` is DB + Mailhog for development)

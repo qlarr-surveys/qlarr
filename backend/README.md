@@ -7,10 +7,10 @@ navigation, responses, exports and offline sync all share one engine.
 
 ## Stack
 
-- **NestJS 10** (Node ≥ 20), TypeScript
+- **NestJS 10** (Node ≥ 22.12), TypeScript
 - **TypeORM** over **Postgres** (`synchronize: false`; an in-process baseline
   migration owns the schema)
-- **Passport JWT** auth (access + refresh, no rotation)
+- **Passport JWT** auth (access + rotating refresh tokens)
 - **Local-disk file storage** (`LocalFileHelper`) — survey resources, designs and
   response files under `{FILE_SYSTEM_ROOT_FOLDER}/{surveyId}/{folder}/{file}`
 - Email via **nodemailer** (leave `MAIL_HOST` empty to log instead of send)
@@ -20,11 +20,13 @@ navigation, responses, exports and offline sync all share one engine.
 From this folder:
 
 ```bash
+docker compose -f docker-compose.dev.yml up -d   # Postgres + Mailhog
+cp .env.example .env         # defaults match docker-compose.dev.yml
 npm install
+npm run build                # once: also builds ../shared/design-core, which the backend imports
 npm run start:dev            # watch mode on PORT (default 8080)
 ```
 
-Copy `.env.example` to `.env` first; its defaults match `docker-compose.dev.yml`.
 On first startup, when the users table is empty, an admin is seeded:
 
 ```
@@ -43,10 +45,10 @@ curl http://localhost:8080/health
 ```bash
 npm run test:unit    # fast, no Docker
 npm run test:int     # integration — spins up real Postgres via Testcontainers (needs Docker)
-npm run test:e2e     # end-to-end app boot
+npm run test:e2e     # end-to-end app boot, no Docker
 ```
 
-`test:int` / `test:e2e` require a running Docker daemon (Testcontainers throws
+`test:int` requires a running Docker daemon (Testcontainers throws
 away a real Postgres per run — the only faithful coverage for the SQL-level
 parts: native queries, JSONB, the response-index trigger).
 

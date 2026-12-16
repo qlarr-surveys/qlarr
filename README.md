@@ -12,9 +12,10 @@ This repository is a monorepo containing the web frontend, the API backend, and 
 |-----------|------------|------|
 | [`frontend/`](frontend) | React web app — WYSIWYG survey editor, survey renderer, and admin GUI | [frontend/README.md](frontend/README.md) |
 | [`backend/`](backend) | NestJS API server — survey CRUD, run/navigation, responses, exports, offline sync, auth | [backend/README.md](backend/README.md) |
-| [`deploy/`](deploy) | Docker Compose + Caddy to run frontend and backend together | — |
+| [`shared/design-core/`](shared/design-core) | Survey editing logic shared by frontend and backend | — |
+| [`deploy/`](deploy) | Docker Compose + Caddy: a local demo and a production setup | [deploy/README.md](deploy/README.md) |
 
-Each app installs independently (its own `package-lock.json`) — there is no root `package.json` or npm workspace. Run frontend commands from `frontend/` and backend commands from `backend/`.
+Each app installs independently (its own `package-lock.json`). The root `package.json` is not an npm workspace; it only runs scripts across the apps (`npm run dev` starts both). See [CONTRIBUTING.md](CONTRIBUTING.md) for local development.
 
 ## Key Features
 
@@ -59,8 +60,9 @@ We welcome contributors! The easiest way to get involved:
 2. For new features: start a Discussion / Idea
 3. For bugs: raise an issue with clear steps to reproduce — export the survey with the issue and include it in your bug report
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for more.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for more, and the [Code of Conduct](CODE_OF_CONDUCT.md).
+Report security issues privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
-Open-source — see [LICENSE](LICENSE) for details.
+[AGPL-3.0](LICENSE).
