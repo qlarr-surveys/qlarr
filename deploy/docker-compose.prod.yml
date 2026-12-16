@@ -10,8 +10,9 @@ volumes:
 services:
   caddy:
     container_name: 'qlarr-caddy'
-    image: public.ecr.aws/qlarr/frontend:latest
-    pull_policy: always
+    # QLARR_VERSION (in .env) pins both images to one release; images are pulled
+    # only on `docker compose pull`, so an update is always deliberate.
+    image: public.ecr.aws/qlarr/frontend:${QLARR_VERSION:?set QLARR_VERSION in .env}
     environment:
       CADDY_FRONTEND_HOSTNAME: "${CADDY_FRONTEND_HOSTNAME}"
       CADDY_API_HOSTNAME: "${CADDY_API_HOSTNAME}"
@@ -43,8 +44,7 @@ services:
 
   backend-app:
     container_name: 'qlarr-backend'
-    image: public.ecr.aws/qlarr/backend:latest
-    pull_policy: always
+    image: public.ecr.aws/qlarr/backend:${QLARR_VERSION:?set QLARR_VERSION in .env}
     # No published port: Caddy reaches the backend on the Docker network.
     networks:
       - docker-local_net

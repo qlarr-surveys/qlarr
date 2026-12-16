@@ -1,0 +1,85 @@
+name: release
+
+# Runs when a GitHub release is published (`gh release create vX.Y.Z --generate-notes`).
+# Rebuilds both images from the tag and pushes them as `:X.Y.Z` and `:latest`
+# (`:latest` is skipped for a pre-release), and attaches the Android bundles to
+# the release. `main` pushes only ever tag `:<sha>`, so `:latest` is always the
+# newest release.
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  images:
+    permissions:
+      id-token: write
+      contents: read
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [frontend, backend]
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ./.github/actions/setup-docker-and-ecr-login
+        id: docker-setup
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+
+      - name: image tags
+        id: tags
+        env:
+          REPO: ${{ steps.docker-setup.outputs.registry }}/u2n3x2r5/${{ matrix.app }}
+          TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          {
+            echo 'tags<<EOF'
+            echo "$REPO:${TAG#v}"
+            [ "$PRERELEASE" = true ] || echo "$REPO:latest"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: build and push
+        uses: docker/build-push-action@v6
+        with:
+          # Repo root, so shared/design-core resolves (see the Dockerfiles).
+          context: .
+          file: ${{ matrix.app }}/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.tags.outputs.tags }}
+          cache-from: type=gha,scope=release-${{ matrix.app }}
+          cache-to: type=gha,scope=release-${{ matrix.app }},mode=max
+
+  android:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      # The Android app copies each zip's contents into its assets as-is.
+      - name: build android bundles
+        run: |
+          npm run build-android
+          (cd build && zip -qr ../android.zip .)
+          npm run build-android-debuggable
+          (cd build && zip -qr ../android-debuggable.zip .)
+
+      - name: attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" android.zip android-debuggable.zip --clobber

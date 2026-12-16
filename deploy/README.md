@@ -128,6 +128,9 @@ cd ~/deploy
 cat > .env << 'EOF'
 COMPOSE_FILE=docker-compose.prod.yml
 
+# the Qlarr release to run (see GitHub releases)
+QLARR_VERSION=1.0.0
+
 CADDY_FRONTEND_HOSTNAME=your-domain.com
 CADDY_API_HOSTNAME=api.your-domain.com
 
@@ -177,6 +180,7 @@ docker compose ps
 
 | Variable | Required | Description | Example |
 |----------|----------|-------------|---------|
+| `QLARR_VERSION` | Yes | Qlarr release to run, for both images | `1.0.0` |
 | `CADDY_FRONTEND_HOSTNAME` | Yes | Frontend domain name | `app.example.com` |
 | `CADDY_API_HOSTNAME` | Yes | API domain name | `api.example.com` |
 | `POSTGRES_USER` | Yes | Database user | `qlarr` |
@@ -199,9 +203,12 @@ docker compose ps
 
 ### Update Deployment
 
+Read the release notes first: the backend migrates the database on start, so
+going back to an older version afterwards isn't possible. Back up the database
+(below), set `QLARR_VERSION` in `~/deploy/.env` to the new release, then:
+
 ```bash
 cd ~/deploy
-docker compose down
 docker compose pull
 docker compose up -d
 ```
