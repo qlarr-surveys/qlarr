@@ -30,6 +30,7 @@ import {
   SnapshotListDto,
   VersionDto,
 } from './design.dto';
+import { AutoCompleteRepository } from '../surveys/autocomplete.repository';
 import { QuotaService, QuotaStatusDto } from './quota.service';
 import {
   DesignException,
@@ -80,6 +81,7 @@ export class DesignService {
     private readonly snapshots: DesignSnapshotService,
     private readonly quotas: QuotaService,
     private readonly jobs: JobsService,
+    private readonly autoComplete: AutoCompleteRepository,
   ) {}
 
   private surveys() {
@@ -461,6 +463,7 @@ export class DesignService {
 
     const resources = this.engine.resources(newOutput);
     if (survey.image) resources.push(survey.image);
+    await this.autoComplete.pruneReplaced(surveyId, resources);
     await this.cleanUnusedResources(surveyId, new Set(resources));
 
     return this.toVersionDto(saved, survey.status);

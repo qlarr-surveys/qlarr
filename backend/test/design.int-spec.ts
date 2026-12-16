@@ -10,6 +10,7 @@ const SURVEY = '10000000-0000-0000-0000-000000000001';
 const SURVEY_CLOSED = '10000000-0000-0000-0000-000000000002';
 const SURVEY_PUB = '10000000-0000-0000-0000-000000000003';
 const SURVEY_OFF = '10000000-0000-0000-0000-000000000004';
+const SURVEY_AC = '10000000-0000-0000-0000-000000000005';
 
 const token = (roles: string[]) => bearer({ authorities: roles });
 const SUPER = token(['super_admin']);
@@ -62,6 +63,7 @@ describe('Survey design (get + set)', () => {
     await addSurvey(SURVEY_CLOSED, 'CLOSED');
     await addSurvey(SURVEY_PUB, 'DRAFT');
     await addSurvey(SURVEY_OFF, 'ACTIVE');
+    await addSurvey(SURVEY_AC, 'ACTIVE');
     await root.query(
       `UPDATE versions SET published = true WHERE survey_id = $1`,
       [SURVEY_OFF],
@@ -224,6 +226,33 @@ describe('Survey design (get + set)', () => {
       expect(v.published).toBe(true);
       const [s] = await root.query(`SELECT status FROM surveys WHERE id = $1`, [SURVEY_PUB]);
       expect(s.status).toBe('ACTIVE');
+    });
+
+    it('prunes replaced autocomplete rows the published design no longer uses', async () => {
+      const output = JSON.parse(DESIGN_JSON);
+      output.survey.resources = { hierarchicalAutoComplete: 'kept' };
+      files.getText.mockResolvedValueOnce(JSON.stringify(output));
+      const addRow = (component: string, filename: string, at: string) =>
+        root.query(
+          `INSERT INTO auto_complete (survey_id, component_id, data, filename, uploaded_at)
+           VALUES ($1, $2, '[]'::jsonb, $3, $4)`,
+          [SURVEY_AC, component, filename, at],
+        );
+      await addRow('Q1', 'stale', '2024-01-01 00:00:00');
+      await addRow('Q1', 'kept', '2024-01-02 00:00:00');
+      await addRow('Q1', 'newest', '2024-01-03 00:00:00');
+      await addRow('Q2', 'only', '2024-01-01 00:00:00');
+
+      await request(server())
+        .post(`/survey/${SURVEY_AC}/design/publish?version=1&sub_version=1`)
+        .set('Authorization', SUPER)
+        .expect(201);
+
+      const rows: Array<{ filename: string }> = await root.query(
+        `SELECT filename FROM auto_complete WHERE survey_id = $1 ORDER BY filename`,
+        [SURVEY_AC],
+      );
+      expect(rows.map((r) => r.filename)).toEqual(['kept', 'newest', 'only']);
     });
 
     it('400 when publishing a stale version', () =>
