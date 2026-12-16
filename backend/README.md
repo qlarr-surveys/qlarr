@@ -24,16 +24,15 @@ npm install
 npm run start:dev            # watch mode on PORT (default 8080)
 ```
 
-Copy `.env.example` to `.env` and set at least `DB_*`, `JWT_SECRET` and
-`FRONTEND_URL` / `BACKEND_URL` first. On first startup, when the users table is empty, an admin
-is seeded:
+Copy `.env.example` to `.env` first; its defaults match `docker-compose.local.yml`.
+On first startup, when the users table is empty, an admin is seeded:
 
 ```
 email:    admin@admin.admin
 password: admin
 ```
 
-Disable the seeder with `SEED_ADMIN_USER=false`.
+Set its password with `SEED_ADMIN_PASSWORD`.
 
 ```bash
 curl http://localhost:8080/health
