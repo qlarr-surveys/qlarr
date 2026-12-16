@@ -163,10 +163,6 @@ export class AutoCompleteService {
     );
     const serialized = JSON.stringify(rows);
 
-    const previousFilename = await this.autoComplete.findFilename(
-      surveyId,
-      componentId,
-    );
     const savedFilename = await this.files.upload(
       surveyId,
       SurveyFolder.Resources,
@@ -174,16 +170,7 @@ export class AutoCompleteService {
       'application/json',
       randomUUID(),
     );
-    await this.autoComplete.replace(surveyId, componentId, serialized, savedFilename);
-
-    // The old file is unreferenced only once the swap has committed. Best-effort.
-    if (previousFilename) {
-      try {
-        await this.files.delete(surveyId, SurveyFolder.Resources, previousFilename);
-      } catch {
-        // best-effort cleanup
-      }
-    }
+    await this.autoComplete.insert(surveyId, componentId, serialized, savedFilename);
 
     return {
       name: savedFilename,

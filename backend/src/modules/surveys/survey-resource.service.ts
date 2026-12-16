@@ -9,7 +9,6 @@ import {
 } from '../../integrations/filesystem/file-info';
 import { FILE_HELPER, FileHelper } from '../../integrations/filesystem/file-helper';
 import { SurveyFolder } from '../../integrations/filesystem/survey-folder';
-import { DbContext } from '../../database/db-context';
 import { AutoCompleteRepository } from './autocomplete.repository';
 import { SurveyEntity } from './survey.entity';
 import { SurveyRepository } from './survey.repository';
@@ -30,7 +29,6 @@ export class SurveyResourceService {
     @Inject(FILE_HELPER) private readonly helper: FileHelper,
     private readonly surveys: SurveyRepository,
     private readonly autoComplete: AutoCompleteRepository,
-    private readonly db: DbContext,
   ) {}
 
   async uploadResource(
@@ -53,9 +51,9 @@ export class SurveyResourceService {
   /**
    * Store the autocomplete value list for a component. Validates the file is a
    * non-empty JSON array of strings, uploads it to the survey's resources, and
-   * upserts the
-   * `auto_complete` row (unique per survey + component — the previous file and
-   * row are replaced). Returns the saved file's metadata + row count.
+   * adds an `auto_complete` row that becomes the component's newest. The
+   * replaced row and file stay until a publish no longer uses them. Returns the
+   * saved file's metadata + row count.
    */
   async uploadAutoCompleteResource(
     surveyId: string,
@@ -74,34 +72,12 @@ export class SurveyResourceService {
       randomUUID(),
     );
 
-    // Replace any existing autocomplete list for this component. Swap the row
-    // (delete + insert) inside one transaction so a failed insert can't leave
-    // the component with NO row — which would silently return [] and drop the
-    // live question's options (a single unit of work).
-    const existingFilename = await this.autoComplete.findFilename(surveyId, componentId);
-    await this.db.manager.transaction(async (tx) => {
-      if (existingFilename) {
-        await this.autoComplete.deleteRow(surveyId, componentId, tx);
-      }
-      await this.autoComplete.insert(
-        surveyId,
-        componentId,
-        JSON.stringify(values),
-        savedFilename,
-        tx,
-      );
-    });
-
-    // The old stored file is unreferenced only once the row swap has committed;
-    // deleting it before the transaction would strand the surviving old row's
-    // file on a rollback. Best-effort.
-    if (existingFilename) {
-      try {
-        await this.helper.delete(surveyId, SurveyFolder.Resources, existingFilename);
-      } catch {
-        // best-effort cleanup
-      }
-    }
+    await this.autoComplete.insert(
+      surveyId,
+      componentId,
+      JSON.stringify(values),
+      savedFilename,
+    );
 
     return {
       name: savedFilename,

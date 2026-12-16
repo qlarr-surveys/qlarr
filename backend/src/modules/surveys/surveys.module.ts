@@ -8,7 +8,6 @@ import {
   AutoCompleteController,
 } from './autocomplete.controller';
 import { AutoCompleteService } from './autocomplete.service';
-import { AutoCompleteRepository } from './autocomplete.repository';
 import { DashboardController } from './dashboard.controller';
 import { DashboardRepository } from './dashboard.repository';
 import { SurveyDashboardService } from './dashboard.service';
@@ -46,7 +45,6 @@ import { VersionEntity } from './version.entity';
     DashboardRepository,
     SurveyResourceService,
     AutoCompleteService,
-    AutoCompleteRepository,
   ],
 })
 export class SurveysModule {}

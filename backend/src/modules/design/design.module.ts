@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { FilesystemModule } from '../../integrations/filesystem/filesystem.module';
+import { AutoCompleteRepository } from '../surveys/autocomplete.repository';
 import { SurveyEntity } from '../surveys/survey.entity';
 import { VersionEntity } from '../surveys/version.entity';
 import { DesignSnapshotEntity } from './design-snapshot.entity';
@@ -21,9 +22,11 @@ import { VersionRepository } from './version.repository';
     DesignSnapshotService,
     QuotaService,
     VersionRepository,
+    AutoCompleteRepository,
   ],
-  // VersionRepository is exported so SurveysService (SurveysModule imports
-  // DesignModule) shares the single home for `versions` table access.
-  exports: [DesignService, QuotaService, VersionRepository],
+  // VersionRepository and AutoCompleteRepository are exported so
+  // SurveysModule (which imports DesignModule) shares the single home for
+  // `versions` and `auto_complete` table access.
+  exports: [DesignService, QuotaService, VersionRepository, AutoCompleteRepository],
 })
 export class DesignModule {}

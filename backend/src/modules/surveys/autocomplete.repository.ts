@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { EntityManager } from 'typeorm';
 import { DbContext } from '../../database/db-context';
 
 /**
@@ -24,11 +23,7 @@ export class AutoCompleteRepository {
 
   /** The stored value list for a component (empty when none uploaded). */
   async getData(surveyId: string, componentId: string): Promise<string[]> {
-    const [row]: Array<{ data: string[] }> = await this.db.manager.query(
-      `SELECT data FROM auto_complete WHERE survey_id = $1 AND component_id = $2`,
-      [surveyId, componentId],
-    );
-    return row ? row.data : [];
+    return (await this.newestData<string[]>(surveyId, componentId)) ?? [];
   }
 
   /**
@@ -39,12 +34,20 @@ export class AutoCompleteRepository {
     surveyId: string,
     componentId: string,
   ): Promise<Array<Record<string, string[]>>> {
-    const [row]: Array<{ data: Array<Record<string, string[]>> }> =
-      await this.db.manager.query(
-        `SELECT data FROM auto_complete WHERE survey_id = $1 AND component_id = $2`,
-        [surveyId, componentId],
-      );
-    return row && Array.isArray(row.data) ? row.data : [];
+    const data = await this.newestData<unknown>(surveyId, componentId);
+    return Array.isArray(data) ? data : [];
+  }
+
+  private async newestData<T>(
+    surveyId: string,
+    componentId: string,
+  ): Promise<T | undefined> {
+    const [row]: Array<{ data: T }> = await this.db.manager.query(
+      `SELECT data FROM auto_complete WHERE survey_id = $1 AND component_id = $2
+        ORDER BY uploaded_at DESC LIMIT 1`,
+      [surveyId, componentId],
+    );
+    return row?.data;
   }
 
   /** A hierarchical autocomplete's rows by its resource filename (respondent search). */
@@ -85,45 +88,26 @@ export class AutoCompleteRepository {
     return rows.map((r) => r.match_value);
   }
 
-  /** Copy every autocomplete row from one survey to another (clone). */
+  /** Copy each component's newest autocomplete row from one survey to another (clone). */
   async copyToSurvey(sourceSurveyId: string, destSurveyId: string): Promise<void> {
     await this.db.manager.query(
-      `INSERT INTO auto_complete (survey_id, component_id, data, filename)
-       SELECT $2, component_id, data, filename FROM auto_complete WHERE survey_id = $1`,
+      `INSERT INTO auto_complete (survey_id, component_id, data, filename, uploaded_at)
+       SELECT DISTINCT ON (component_id) $2::uuid, component_id, data, filename, uploaded_at
+         FROM auto_complete WHERE survey_id = $1
+        ORDER BY component_id, uploaded_at DESC`,
       [sourceSurveyId, destSurveyId],
     );
   }
 
-  /** The autocomplete resources (code + filename) attached to a survey (export). */
+  /** Each component's newest autocomplete resource (code + filename) in a survey (export). */
   listResources(
     surveyId: string,
   ): Promise<Array<{ code: string; filename: string }>> {
     return this.db.manager.query(
-      `SELECT component_id AS code, filename FROM auto_complete WHERE survey_id = $1`,
+      `SELECT DISTINCT ON (component_id) component_id AS code, filename
+         FROM auto_complete WHERE survey_id = $1
+        ORDER BY component_id, uploaded_at DESC`,
       [surveyId],
-    );
-  }
-
-  /** The stored filename for a component's autocomplete, or null if none. */
-  async findFilename(
-    surveyId: string,
-    componentId: string,
-  ): Promise<string | null> {
-    const [row]: Array<{ filename: string }> = await this.db.manager.query(
-      `SELECT filename FROM auto_complete WHERE survey_id = $1 AND component_id = $2`,
-      [surveyId, componentId],
-    );
-    return row ? row.filename : null;
-  }
-
-  async deleteRow(
-    surveyId: string,
-    componentId: string,
-    manager: EntityManager = this.db.manager,
-  ): Promise<void> {
-    await manager.query(
-      `DELETE FROM auto_complete WHERE survey_id = $1 AND component_id = $2`,
-      [surveyId, componentId],
     );
   }
 
@@ -132,24 +116,26 @@ export class AutoCompleteRepository {
     componentId: string,
     data: string,
     filename: string,
-    manager: EntityManager = this.db.manager,
   ): Promise<void> {
-    await manager.query(
+    await this.db.manager.query(
       `INSERT INTO auto_complete (survey_id, component_id, data, filename)
        VALUES ($1, $2, $3::jsonb, $4)`,
       [surveyId, componentId, data, filename],
     );
   }
 
-  async replace(
-    surveyId: string,
-    componentId: string,
-    data: string,
-    filename: string,
-  ): Promise<void> {
-    await this.db.manager.transaction(async (tx) => {
-      await this.deleteRow(surveyId, componentId, tx);
-      await this.insert(surveyId, componentId, data, filename, tx);
-    });
+  async pruneReplaced(surveyId: string, keep: string[]): Promise<void> {
+    await this.db.manager.query(
+      `DELETE FROM auto_complete ac
+        WHERE ac.survey_id = $1
+          AND NOT (ac.filename = ANY($2::text[]))
+          AND EXISTS (
+            SELECT 1 FROM auto_complete newer
+             WHERE newer.survey_id = ac.survey_id
+               AND newer.component_id = ac.component_id
+               AND newer.uploaded_at > ac.uploaded_at
+          )`,
+      [surveyId, keep],
+    );
   }
 }
