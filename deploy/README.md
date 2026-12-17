@@ -19,7 +19,7 @@ Qlarr can be deployed locally for development and testing, or on a cloud server 
 
 ```bash
 cd deploy
-docker compose -f docker-compose.local.yml up -d
+docker compose -f docker-compose.demo.yml up -d
 ```
 
 | Service | URL |
@@ -36,14 +36,14 @@ docker compose -f docker-compose.local.yml up -d
 ### Stop
 
 ```bash
-docker compose -f docker-compose.local.yml down
+docker compose -f docker-compose.demo.yml down
 ```
 
 ### Reset Database
 
 ```bash
-docker compose -f docker-compose.local.yml down -v
-docker compose -f docker-compose.local.yml up -d
+docker compose -f docker-compose.demo.yml down -v
+docker compose -f docker-compose.demo.yml up -d
 ```
 
 ---
@@ -126,6 +126,11 @@ scp -r deploy/ ubuntu@your-server-ip:~/deploy
 cd ~/deploy
 
 cat > .env << 'EOF'
+COMPOSE_FILE=docker-compose.prod.yml
+
+# the Qlarr release to run (see GitHub releases)
+QLARR_VERSION=1.0.0
+
 CADDY_FRONTEND_HOSTNAME=your-domain.com
 CADDY_API_HOSTNAME=api.your-domain.com
 
@@ -135,7 +140,10 @@ POSTGRES_PASSWORD=change_me_in_production
 
 JWT_SECRET=change_me_to_a_secure_random_string
 
-# optional mail settings, keep dummy values if not sending emails
+# password of the initial admin (admin@admin.admin)
+SEED_ADMIN_PASSWORD=change_me_in_production
+
+# optional mail settings; leave them out to log emails instead of sending
 MAIL_HOST=smtp.example.com
 MAIL_PORT=587
 MAIL_SMTP_SSL=false
@@ -145,7 +153,7 @@ MAIL_PASSWORD=dummy_password
 EOF
 ```
 
-To generate a secure JWT_SECRET, you can run:
+To generate a secure JWT_SECRET or password, you can run:
 
 ```bash
 openssl rand -base64 32
@@ -172,12 +180,14 @@ docker compose ps
 
 | Variable | Required | Description | Example |
 |----------|----------|-------------|---------|
+| `QLARR_VERSION` | Yes | Qlarr release to run, for both images | `1.0.0` |
 | `CADDY_FRONTEND_HOSTNAME` | Yes | Frontend domain name | `app.example.com` |
 | `CADDY_API_HOSTNAME` | Yes | API domain name | `api.example.com` |
 | `POSTGRES_USER` | Yes | Database user | `qlarr` |
 | `POSTGRES_PASSWORD` | Yes | Database password | `secure_password` |
 | `POSTGRES_DB` | No | Database name | `qlarr` |
 | `JWT_SECRET` | Yes | Secret for JWT auth | Generated string |
+| `SEED_ADMIN_PASSWORD` | Yes | Initial admin's (`admin@admin.admin`) password | `secure_password` |
 | `MAIL_HOST` | No* | SMTP server | `smtp.gmail.com` |
 | `MAIL_PORT` | No* | SMTP port | `587` |
 | `MAIL_SMTP_SSL` | No* | Use SSL | `false` |
@@ -185,7 +195,7 @@ docker compose ps
 | `MAIL_USERNAME` | No* | SMTP username | `user@gmail.com` |
 | `MAIL_PASSWORD` | No* | SMTP password | `password` |
 
-*Mail variables are optional but required if sending emails.
+*Mail variables are optional; without `MAIL_HOST`, emails (e.g. password resets) are logged instead of sent.
 
 ---
 
@@ -193,9 +203,12 @@ docker compose ps
 
 ### Update Deployment
 
+Read the release notes first: the backend migrates the database on start, so
+going back to an older version afterwards isn't possible. Back up the database
+(below), set `QLARR_VERSION` in `~/deploy/.env` to the new release, then:
+
 ```bash
 cd ~/deploy
-docker compose down
 docker compose pull
 docker compose up -d
 ```

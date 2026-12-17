@@ -1,9 +1,9 @@
-# Qlarr local stack — the full app on your machine, no domain or TLS needed.
+# Qlarr demo — the full app on your machine, no domain or TLS needed.
 # Uses the SAME published images as production (frontend + NestJS backend), so
 # it's representative; secrets are hardcoded throwaway dev values.
 #
 #   cd deploy
-#   docker compose -f docker-compose.local.yml up -d
+#   docker compose -f docker-compose.demo.yml up -d
 #
 #   Frontend    http://localhost:3000
 #   Backend API http://localhost:8080
@@ -22,7 +22,8 @@ volumes:
 services:
   caddy:
     container_name: 'qlarr-caddy'
-    image: public.ecr.aws/qlarr/frontend:d4aaf542b5eebe10620b2918c34358d43fb7fc16
+    image: public.ecr.aws/qlarr/frontend:latest
+    pull_policy: always
     environment:
       VITE_PROTOCOL: "http"
       VITE_FRONT_END_HOST: "localhost:3000"
@@ -32,7 +33,7 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - ./Caddyfile.local:/etc/caddy/Caddyfile:ro
+      - ./Caddyfile.demo:/etc/caddy/Caddyfile:ro
     networks:
       - docker-local_net
 
@@ -57,7 +58,8 @@ services:
 
   backend-app:
     container_name: 'qlarr-backend'
-    image: public.ecr.aws/qlarr/backend:a62057db23f395c816983b6329a8de7c1d004816
+    image: public.ecr.aws/qlarr/backend:latest
+    pull_policy: always
     ports:
       - "8080:8080"
     networks:

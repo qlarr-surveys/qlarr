@@ -9,7 +9,7 @@ const cx = (...names) => names.filter(Boolean).join(' ');
 
 /**
  * InlineDropdown - a condition's field: a flat line that shows the choice and
- * opens a searchable list under it (docs/design/editor-phase-3.3.html).
+ * opens a searchable list under it.
  *
  * The list is portalled so the settings panel's scroll doesn't clip it, and it
  * follows the line when the panel scrolls. `defaultOpen` opens it on mount,

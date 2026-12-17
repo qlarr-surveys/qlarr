@@ -11,7 +11,7 @@ import {
  * 404 (not the generic 400) and the original message strings — including the
  * start date carried in SurveyNotStartedException.
  */
-describe('run survey-availability exceptions (Kotlin parity)', () => {
+describe('run survey-availability exceptions', () => {
   it('SurveyNotStartedException → 404 with the interpolated start date', () => {
     const ex = new SurveyNotStartedException('2099-01-01T00:00:00Z');
     expect(ex.getStatus()).toBe(HttpStatus.NOT_FOUND);
@@ -21,7 +21,7 @@ describe('run survey-availability exceptions (Kotlin parity)', () => {
     });
   });
 
-  it('SurveyExpiredException → 404 with the Kotlin message', () => {
+  it('SurveyExpiredException → 404 with its message', () => {
     const ex = new SurveyExpiredException();
     expect(ex.getStatus()).toBe(HttpStatus.NOT_FOUND);
     expect(ex.getResponse()).toEqual({

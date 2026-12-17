@@ -1,6 +1,7 @@
 {
   "name": "@qlarr/design-core",
   "version": "0.1.0",
+  "license": "AGPL-3.0-only",
   "description": "Redux-agnostic survey mutation logic shared by the Qlarr frontend, backend and AI module.",
   "type": "module",
   "main": "./dist/index.cjs",

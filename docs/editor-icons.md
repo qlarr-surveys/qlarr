@@ -1,11 +1,7 @@
 # Editor icons
 
 The survey editor takes every icon from one set, [lucide](https://lucide.dev),
-and the specific glyph for each question type comes from the phase-3.3 editor
-design, kept at [`docs/design/editor-phase-3.3.html`](design/editor-phase-3.3.html).
-Open that file in a browser to see the design; it is the prototype the mapping
-below was read from, so it settles any disagreement about which glyph belongs
-to a type.
+with one glyph per question type.
 
 The map itself lives in `QUESTION_ICONS` in
 `frontend/src/components/Questions/utils.jsx`. Adding a question type means

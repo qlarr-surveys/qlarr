@@ -18,8 +18,7 @@ import { SurveysService } from './surveys.service';
 
 /**
  * Survey metadata + clone + export endpoints. `create` and `import` live in
- * `SurveyCreateController`. The legacy `generate_ai` endpoint is deprecated and
- * intentionally not ported.
+ * `SurveyCreateController`.
  *
  * Mutations require the survey_admin/super_admin role via the global RolesGuard.
  */

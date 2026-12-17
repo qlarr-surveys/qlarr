@@ -8,7 +8,7 @@ export const TABLE_HEADER_CELL_SX = {
   color: '#4c5474',
 };
 
-// The phase-3.3 table on an analytics card: no frame, a tinted header band,
+// The table on an analytics card: no frame, a tinted header band,
 // and hairlines between rows. Set on the TableContainer, it reaches every
 // cell, so the tables only add what differs per column.
 export const TABLE_SX = {

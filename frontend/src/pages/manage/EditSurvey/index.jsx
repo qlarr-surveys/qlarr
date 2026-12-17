@@ -26,8 +26,7 @@ const SECTION_IDS = [
 ];
 
 /**
- * The Settings workspace, built to docs/design/editor-phase-3.3.html (where it
- * is called Configure): every survey-level setting on one scrolling canvas, a
+ * The Settings workspace: every survey-level setting on one scrolling canvas, a
  * card per section, with a nav on the left to jump between them.
  *
  * Settings save as they change, through the survey's debounced saver

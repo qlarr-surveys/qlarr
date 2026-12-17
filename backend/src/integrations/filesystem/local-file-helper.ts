@@ -43,9 +43,7 @@ const TMP_DIR = '.qlarr-tmp';
 /**
  * Local-disk `FileHelper` — the open-source storage implementation. Stores each
  * file at `{rootFolder}/{surveyId}/{folder}/{filename}` with a sibling
- * `<file>.metadata` sidecar (`Content-Type` / `etag` / `Content-Length`), the
- * same on-disk layout as the Kotlin OSS FileSystemHelper, so a data directory
- * from that backend is served unchanged. Downstream builds bind a different
+ * `<file>.metadata` sidecar (`Content-Type` / `etag` / `Content-Length`). Downstream builds bind a different
  * implementation (e.g. S3) to `FILE_HELPER` — no caller changes.
  */
 @Injectable()

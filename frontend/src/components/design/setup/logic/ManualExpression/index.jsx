@@ -13,8 +13,8 @@ import styles from "./ManualExpression.module.css";
 const cx = (...names) => names.filter(Boolean).join(" ");
 
 /**
- * A rule written by hand instead of built from conditions, drawn to
- * docs/design/editor-phase-3.3.html (Logic tab, Show when): its name and ⓘ,
+ * A rule written by hand instead of built from conditions (Logic tab, Show
+ * when): its name and ⓘ,
  * an × that goes back to the condition builder, and the expression.
  *
  * Going back erases the expression, so with something written the × asks

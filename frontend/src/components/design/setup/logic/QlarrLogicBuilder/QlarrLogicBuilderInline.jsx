@@ -14,8 +14,7 @@ import styles from './QlarrLogicBuilderInline.module.css';
 const cx = (...names) => names.filter(Boolean).join(' ');
 
 /**
- * The conditions of a rule, drawn to docs/design/editor-phase-3.3.html (Logic
- * tab, Show when): a card per condition (its field, rule and value), "<lead>
+ * The conditions of a rule (Logic tab, Show when): a card per condition (its field, rule and value), "<lead>
  * [All | Any] conditions are met" once there are two, and Add condition.
  *
  * - `lead` starts that sentence, e.g. "Show when"; "When" by default.

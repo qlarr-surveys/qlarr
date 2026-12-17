@@ -41,20 +41,20 @@ The React web application for **[Qlarr](https://github.com/qlarr-surveys)** — 
 The easiest way to run Qlarr is with the Docker Compose setup in [`deploy/`](../deploy), which brings up both frontend and backend:
 
 ```bash
-git clone https://github.com/qlarr-surveys/frontend.git qlarr
+git clone https://github.com/qlarr-surveys/qlarr.git qlarr
 cd qlarr/deploy
-docker-compose up
+docker compose -f docker-compose.demo.yml up
 ```
 
 See the [deployment guide](https://qlarr-surveys.github.io/docs/guides/deployment/local) for more details.
 
 ### Local Development
 
-**Prerequisites:** Node.js 16+, npm
+**Prerequisites:** Node.js 22.12+, npm
 
 ```bash
 # Clone the repository
-git clone https://github.com/qlarr-surveys/frontend.git qlarr
+git clone https://github.com/qlarr-surveys/qlarr.git qlarr
 
 # Enter the frontend app
 cd qlarr/frontend
@@ -103,4 +103,4 @@ We welcome contributors! The easiest way to get involved:
 
 ## License
 
-Open-source — see [LICENSE](../LICENSE) for details.
+[AGPL-3.0](../LICENSE).

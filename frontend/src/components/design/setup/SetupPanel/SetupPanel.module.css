@@ -1,5 +1,4 @@
-/* The settings panel, drawn to docs/design/editor-phase-3.3.html (its
-   question settings): the selection's header, the general settings, then the
+/* The settings panel (its question settings): the selection's header, the general settings, then the
    advanced settings behind their button, in tabs. No height or overflow here:
    the enclosing aside owns the scroll container, and the advanced button and
    the tabs stick to its top. */

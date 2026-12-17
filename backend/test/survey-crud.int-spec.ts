@@ -14,7 +14,7 @@ const BEARER = bearer({ userId: ADMIN });
 
 /**
  * The survey metadata slice: read (DTO), edit, close, delete, and the dashboard
- * list/offline queries. Also pins down date-format parity — the API
+ * list/offline queries. Also pins down the date format — the API
  * emits bare "yyyy-MM-dd HH:mm:ss" wall clocks, which the timestamp transformer
  * must reproduce byte-for-byte regardless of the process timezone.
  */

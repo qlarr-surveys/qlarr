@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { NAMESPACES } from '~/hooks/useNamespaceLoader';
 import styles from './Crosstabs.module.css';
 
-/** A labelled native select, as the phase-3.3 rail draws it. */
+/** A labelled native select. */
 function Select({ label, value, onChange, children }) {
   return (
     <label className={styles.field}>
