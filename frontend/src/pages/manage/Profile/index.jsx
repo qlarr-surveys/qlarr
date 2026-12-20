@@ -1,473 +1,311 @@
+import { useEffect, useMemo, useState } from "react";
 import * as Yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-
-import Box from "@mui/material/Box";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
-import IconButton from "@mui/material/IconButton";
-import LoadingButton from "@mui/lab/LoadingButton";
-import InputAdornment from "@mui/material/InputAdornment";
-import FormProvider, { RHFTextField } from "../../../components/hook-form";
-import Container from "@mui/material/Container";
-import { useSelector } from "react-redux";
+import { Info, Lock, Mail } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import {
+  AccountDialog,
+  AccountPage,
+  Avatar,
+  Button,
+  DialogActions,
+  Field,
+  nameSchema,
+  unhandledErrorText,
+  useGoBack,
+  useToast,
+} from "~/components/account";
+import { NAMESPACES } from "~/hooks/useNamespaceLoader";
+import { useService } from "~/hooks/use-service";
+import { routes } from "~/routes";
+import TokenService from "~/services/TokenService";
+import ChangeEmailDialog from "./ChangeEmailDialog";
+import ChangePasswordDialog from "./ChangePasswordDialog";
 import styles from "./Profile.module.css";
 
-import Iconify from "~/components/iconify";
-import { useBoolean } from "~/hooks/use-boolean";
-import { useEffect, useState } from "react";
-import TokenService from "~/services/TokenService";
-import { useNavigate } from "react-router-dom";
-import { routes } from "~/routes";
-import { useTranslation } from "react-i18next";
-import { NAMESPACES } from "~/hooks/useNamespaceLoader";
-import { useDispatch } from "react-redux";
-import { PROCESSED_ERRORS } from "~/utils/errorsProcessor";
-import { setLoading } from "~/state/edit/editState";
-import VerifyView from "~/components/auth/verify";
-import { Alert, Snackbar } from "@mui/material";
-import { useService } from "~/hooks/use-service";
-import SuccessSnackbar from "~/components/manage/SuccessSnackbar";
-
-const OPERATION = {
-  NONE: "",
-  CHANGE_EMAIL: "CHANGE_EMAIL",
-  CHANGE_PASSWORD: "CHANGE_PASSWORD",
+const DIALOG = {
+  LEAVE: "leave",
+  EMAIL: "email",
+  EMAIL_CODE: "email_code",
+  PASSWORD: "password",
 };
 
-export default function ProfileView() {
+const namesOf = (user) => ({
+  firstName: user?.firstName ?? "",
+  lastName: user?.lastName ?? "",
+});
+
+function Profile() {
+  const { t } = useTranslation(NAMESPACES.MANAGE);
   const authService = useService("auth");
   const userService = useService("user");
-
   const navigate = useNavigate();
-  const isLoading = useSelector((state) => {
-    return state.editState.loading;
-  });
-  const { t } = useTranslation(NAMESPACES.MANAGE);
-  const passwordShow = useBoolean();
-  const userId = TokenService.getUser()?.id;
-  const [user, setUser] = useState({});
-  const [verifyEmailOpen, setVerifyEmailOpen] = useState(false);
-  const [disableNameFields, setDisableNameFields] = useState(false);
+  const goBack = useGoBack();
+  const [toast, showToast] = useToast();
 
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-  const [successMessage, setSuccessMessage] = useState(null);
+  // The session already knows the user, so the page has something to show
+  // while the current details load.
+  const [user, setUser] = useState(() => TokenService.getUser());
+  const [dialog, setDialog] = useState(null);
+  // An email change that waits for its code. The server doesn't report it, so
+  // it is known only until the page closes.
+  const [pendingEmail, setPendingEmail] = useState(null);
 
-  const [operation, setOperation] = useState(OPERATION.NONE);
-
-
-  const dispatch = useDispatch();
-
-  const handleCloseSnackbar = () => {
-    setSnackbarOpen(false);
-  };
-
-  Yup.addMethod(Yup.string, "noWhitespace", function (errorMessage) {
-    return this.test("no-whitespace", errorMessage, function (value) {
-      const { path, createError } = this;
-      return value?.trim()
-        ? true
-        : createError({ path, message: errorMessage });
-    });
-  });
-
-  const getValidationSchema = (operation) => {
-    let schemaFields = {
-      firstName: Yup.string()
-        .required(t("firstname_required"))
-        .noWhitespace(t("error.invalid_first_name"))
-        .max(50, t("error.first_name_too_long"))
-        .matches(/^[A-Za-z]+$/, t("error.invalid_first_name")),
-      lastName: Yup.string()
-        .required(t("lastname_required"))
-        .noWhitespace(t("error.invalid_last_name"))
-        .max(50, t("error.last_name_too_long"))
-        .matches(/^[A-Za-z]+$/, t("error.invalid_last_name")),
-    };
-
-    if (operation === OPERATION.CHANGE_EMAIL) {
-      schemaFields = {
-        ...schemaFields,
-        currentPassword: Yup.string().required(t("password_required")),
-        email: Yup.string()
-          .required(t("email_required"))
-          .matches(
-            /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/i,
-            t("error.invalid_email")
-          ),
-      };
-    }
-
-    if (operation === OPERATION.CHANGE_PASSWORD) {
-      schemaFields = {
-        ...schemaFields,
-        currentPassword: Yup.string()
-        .required(t("password_required"))
-        .matches(
-          /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/,
-          t("error.invalid_password")
+  const schema = useMemo(
+    () =>
+      Yup.object().shape({
+        firstName: nameSchema(
+          t("profile.enter_first_name"),
+          t("error.first_name_too_long")
         ),
-        newPassword: Yup.string()
-          .required(t("password_required")),
-        confirmNewPassword: Yup.string()
-          .required(t("password_required"))
-          .oneOf(
-            [Yup.ref("newPassword"), null],
-            t("error.password_should_match")
-          ),
-      };
-    }
+        lastName: nameSchema(
+          t("profile.enter_last_name"),
+          t("error.last_name_too_long")
+        ),
+      }),
+    [t]
+  );
 
-    return Yup.object().shape(schemaFields);
-  };
-  const criticalChange =
-    operation === OPERATION.CHANGE_EMAIL ||
-    operation === OPERATION.CHANGE_PASSWORD;
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    setFocus,
+    formState: { errors, isDirty, isSubmitting },
+  } = useForm({ resolver: yupResolver(schema), defaultValues: namesOf(user) });
 
-  let defaultValues = {
-    firstName: "",
-    lastName: "",
-    email: "",
-    currentPassword: "",
-    newPassword: "",
-    confirmNewPassword: "",
-  };
-
-  const logout = () => {
-    authService
-      .logout()
-      .then(() => {
-        navigate(routes.login);
-      })
-      .catch((e) => {
-        navigate(routes.login);
-      });
-  };
-
-  const methods = useForm({
-    resolver: yupResolver(getValidationSchema(operation)),
-    defaultValues,
-  });
-  const { watch, setError, reset, handleSubmit } = methods;
-
-  const watchedEmail = watch("email");
-
-  useEffect(() => {
-    if (watchedEmail?.trim().toLowerCase() !== user.email?.trim().toLowerCase()) {
-      reset({
-        ...methods.getValues(),
-        firstName: user.firstName,
-        lastName: user.lastName,
-      });
-      setDisableNameFields(true);
-    } else {
-      setDisableNameFields(false);
-    }
-  }, [watchedEmail, user.email, reset, methods]);
-
-
+  const userId = user?.id;
   useEffect(() => {
     if (!userId) return;
-    userService.getUser({ userId: userId }).then((response) => {
-      const userData = {
-        firstName: response.firstName,
-        lastName: response.lastName,
-        email: response.email,
-      };
-      setUser(response);
-
-      reset(userData);
-    });
-  }, [reset, userId]);
-
-  useEffect(() => {
-    const schema = getValidationSchema(operation);
-    methods.reset({ ...methods.getValues() }, { errors: true, schema });
-  }, [operation, methods]);
-  const onSubmit = handleSubmit(async (data) => {
-    const { firstName, lastName, email, newPassword, currentPassword } = data;
-
-    const model = {};
-
-    if (user.firstName !== firstName) {
-      model.firstName = firstName;
-    }
-
-    if (user.lastName !== lastName) {
-      model.lastName = lastName;
-    }
-
-    if (user.email.trim().toLowerCase() !== email.trim().toLowerCase()) {
-      model.email = email;
-    }
-
-    if (currentPassword) {
-      model.password = currentPassword;
-    }
-
-    if (newPassword) {
-      model.newPassword = newPassword;
-    }
-
-    if (Object.keys(model).every((key) => key === "password")) {
-      setSuccessMessage({ name: "no_changes", key: Date.now() });
-      return;
-    }
-
-    dispatch(setLoading(true));
     userService
-      .updateUserProfile(model)
-      .then(() => {
-        if (model.email) {
-          setVerifyEmailOpen(true);
-        } else if (model.newPassword) {
-          logout();
-        } else {
-          setSuccessMessage({ name: "updated", key: Date.now() });
-        }
+      .getUser({ userId })
+      .then((current) => {
+        setUser(current);
+        // Whatever was typed in the meantime stays.
+        reset(namesOf(current), { keepDirtyValues: true });
+      })
+      // The session's details stay on screen; the page wrapper reports it.
+      .catch(() => {});
+    // userService is a new object on every render.
+  }, [userId, reset]);
 
-      })
-      .catch((processedError) => {
-        if (processedError.name == PROCESSED_ERRORS.DUPLICATE_EMAIL.name) {
-          setError("email", {
-            type: "manual",
-            message: t(`processed_errors.${processedError.name}`),
-          });
-        } else if (
-          processedError.name == PROCESSED_ERRORS.WRONG_CREDENTIALS.name
-        ) {
-          setError("currentPassword", {
-            type: "manual",
-            message: t(`error.incorrect_password`),
-          });
-        }
-      })
-      .finally(() => {
-        dispatch(setLoading(false));
-      });
+  const saveNames = handleSubmit(async (names) => {
+    try {
+      const saved = await userService.updateUserProfile(names);
+      setUser(saved);
+      reset(namesOf(saved));
+      // The account menu reads the name from the session.
+      TokenService.setSession({ ...TokenService.getUser(), ...namesOf(saved) });
+      showToast(t("profile.saved"));
+    } catch (error) {
+      setError("root", { message: unhandledErrorText(t, error) });
+    }
   });
 
-  const handleCloseModal = (isSuccess) => {
-    setVerifyEmailOpen(false);
-    if (isSuccess) {
-      setSnackbarOpen(true);
-      setTimeout(() => {
-        logout();
-      }, 300);
-    }
-    setOperation(OPERATION.NONE);
-    userService.getUser({ userId: userId }).then((response) => {
-      const userData = {
-        firstName: response.firstName,
-        lastName: response.lastName,
-        email: response.email,
-      };
-      setUser(response);
-      reset(userData);
-    });
+  const discardNames = () => {
+    // Before the reset: after it, the form doesn't know its fields until the
+    // next render.
+    setFocus("firstName");
+    reset();
   };
+
+  const closeDialog = () => setDialog(null);
+
+  // Changing the email or the password ends every session of the user.
+  const logout = () =>
+    authService
+      .logout()
+      .catch(() => {})
+      .finally(() => navigate(routes.login));
+
   return (
-    <Box className={styles.mainContainer}>
-    <Container className={styles.content}>
-      {successMessage && (
-        <SuccessSnackbar
-          key={successMessage.key}
-          success={successMessage.name}
-          left="56"
+    <AccountPage
+      title={t("profile.title")}
+      subtitle={t("profile.subtitle")}
+      width={760}
+      onBack={() => (isDirty ? setDialog(DIALOG.LEAVE) : goBack())}
+    >
+      <section className={styles.card} aria-labelledby="profile-personal">
+        <div className={styles.personalHead}>
+          <Avatar
+            firstName={user?.firstName}
+            lastName={user?.lastName}
+            size={52}
+            fontSize={18}
+          />
+          <div className={styles.personalHeadText}>
+            <h2 id="profile-personal" className={styles.cardTitle}>
+              {t("profile.personal_title")}
+            </h2>
+            <p className={styles.cardNote}>{t("profile.personal_note")}</p>
+          </div>
+        </div>
+
+        <form noValidate onSubmit={saveNames}>
+          <div className={styles.names}>
+            <Field
+              label={t("label.first_name")}
+              autoComplete="given-name"
+              aria-required="true"
+              dir="auto"
+              error={errors.firstName?.message}
+              {...register("firstName")}
+            />
+            <Field
+              label={t("label.last_name")}
+              autoComplete="family-name"
+              aria-required="true"
+              dir="auto"
+              error={errors.lastName?.message}
+              {...register("lastName")}
+            />
+          </div>
+          {errors.root?.message && (
+            <p role="alert" className={styles.formError}>
+              {errors.root.message}
+            </p>
+          )}
+          <div className={styles.cardActions}>
+            <span role="status" className={styles.unsaved}>
+              {isDirty && (
+                <>
+                  <span aria-hidden="true" className={styles.unsavedDot} />
+                  {t("profile.unsaved")}
+                </>
+              )}
+            </span>
+            <Button disabled={!isDirty || isSubmitting} onClick={discardNames}>
+              {t("profile.discard")}
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={!isDirty}
+              loading={isSubmitting}
+            >
+              {t("profile.save")}
+            </Button>
+          </div>
+        </form>
+      </section>
+
+      <section className={styles.card} aria-labelledby="profile-security">
+        <h2 id="profile-security" className={styles.cardTitle}>
+          {t("profile.security_title")}
+        </h2>
+        <p className={styles.cardNote}>{t("profile.security_note")}</p>
+
+        <div className={styles.securityRow}>
+          <Mail size={20} aria-hidden="true" className={styles.rowIcon} />
+          <div className={styles.rowText}>
+            <p className={styles.rowLabel}>{t("label.email")}</p>
+            <p className={styles.rowValue}>
+              <bdi>{user?.email}</bdi>
+            </p>
+            <p className={styles.rowNote}>{t("profile.email_note")}</p>
+          </div>
+          <Button
+            aria-haspopup="dialog"
+            onClick={() => setDialog(DIALOG.EMAIL)}
+          >
+            {t("profile.change_email")}
+          </Button>
+          {pendingEmail && (
+            <div className={styles.pending}>
+              <Info
+                size={16}
+                aria-hidden="true"
+                className={styles.pendingIcon}
+              />
+              <span className={styles.pendingText}>
+                <Trans
+                  t={t}
+                  i18nKey="profile.pending"
+                  values={{ email: pendingEmail }}
+                  components={{ b: <strong dir="ltr" /> }}
+                />
+              </span>
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                className={styles.pendingBtn}
+                onClick={() => setDialog(DIALOG.EMAIL_CODE)}
+              >
+                {t("profile.enter_code")}
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className={styles.securityRow}>
+          <Lock size={20} aria-hidden="true" className={styles.rowIcon} />
+          <div className={styles.rowText}>
+            <p className={styles.rowLabel}>{t("label.password")}</p>
+            <p aria-hidden="true" className={styles.rowDots}>
+              ••••••••••
+            </p>
+          </div>
+          <Button
+            aria-haspopup="dialog"
+            onClick={() => setDialog(DIALOG.PASSWORD)}
+          >
+            {t("profile.change_password")}
+          </Button>
+        </div>
+      </section>
+
+      {dialog === DIALOG.LEAVE && (
+        <AccountDialog
+          alert
+          width={420}
+          title={t("profile.leave_title")}
+          text={t("profile.leave_text")}
+          onClose={closeDialog}
+        >
+          <DialogActions>
+            <Button autoFocus onClick={closeDialog}>
+              {t("profile.keep_editing")}
+            </Button>
+            <Button variant="primary" onClick={goBack}>
+              {t("profile.discard_and_leave")}
+            </Button>
+          </DialogActions>
+        </AccountDialog>
+      )}
+
+      {(dialog === DIALOG.EMAIL || dialog === DIALOG.EMAIL_CODE) && (
+        <ChangeEmailDialog
+          currentEmail={user?.email}
+          pendingEmail={pendingEmail}
+          startWithCode={dialog === DIALOG.EMAIL_CODE}
+          onCodeSent={setPendingEmail}
+          onChanged={() => {
+            closeDialog();
+            setPendingEmail(null);
+            showToast(t("email.email_changed"));
+            logout();
+          }}
+          onClose={closeDialog}
         />
       )}
 
+      {dialog === DIALOG.PASSWORD && (
+        <ChangePasswordDialog
+          onChanged={() => {
+            closeDialog();
+            showToast(t("profile.password_changed"));
+            logout();
+          }}
+          onClose={closeDialog}
+        />
+      )}
 
-      <FormProvider methods={methods} onSubmit={onSubmit}>
-        <Typography variant="h5" sx={{ mb: 3 }}>
-          {t("profile.section_personal")}
-        </Typography>
-
-        <Box
-          rowGap={2.5}
-          columnGap={2}
-          display="grid"
-          gridTemplateColumns={{ xs: "repeat(1, 1fr)", md: "repeat(2, 1fr)" }}
-        >
-          <RHFTextField
-            disabled={disableNameFields}
-            name="firstName"
-            label={t("label.first_name")}
-          />
-
-          <RHFTextField
-            disabled={disableNameFields}
-            name="lastName"
-            label={t("label.last_name")}
-          />
-
-          <RHFTextField
-            disabled={operation != OPERATION.CHANGE_EMAIL}
-            name="email"
-            label={t("label.email")}
-          />
-        </Box>
-        <Stack spacing={3} sx={{ my: 5 }}>
-          <>
-            {operation == OPERATION.CHANGE_PASSWORD && (
-              <div>
-                <Typography variant="h5">
-                  {t("profile.change_password")}
-                </Typography>
-                <Typography variant="body2" sx={{ color: "error.main", mb: 1 }}>
-                  {t("profile.hint")}
-                </Typography>
-              </div>
-            )}
-
-            {operation == OPERATION.CHANGE_EMAIL && (
-              <Typography variant="body2" sx={{ color: "error.main" }}>
-                {t("profile.hint")}
-              </Typography>
-            )}
-
-            <Stack spacing={2.5}>
-              {criticalChange && (
-                <RHFTextField
-                  name="currentPassword"
-                  label={t("label.password")}
-                  type={passwordShow.value ? "text" : "password"}
-                  InputProps={{
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton onClick={passwordShow.onToggle} edge="end">
-                          <Iconify
-                            icon={
-                              passwordShow.value
-                                ? "carbon:view"
-                                : "carbon:view-off"
-                            }
-                          />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  }}
-                />
-              )}
-              {operation == OPERATION.CHANGE_PASSWORD && (
-                <>
-                  <RHFTextField
-                    name="newPassword"
-                    label={t("label.new_password")}
-                    type={passwordShow.value ? "text" : "password"}
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            onClick={passwordShow.onToggle}
-                            edge="end"
-                          >
-                            <Iconify
-                              icon={
-                                passwordShow.value
-                                  ? "carbon:view"
-                                  : "carbon:view-off"
-                              }
-                            />
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    }}
-                  />
-
-                  <RHFTextField
-                    name="confirmNewPassword"
-                    label={t("label.confirm_new_password")}
-                    type={passwordShow.value ? "text" : "password"}
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            onClick={passwordShow.onToggle}
-                            edge="end"
-                          >
-                            <Iconify
-                              icon={
-                                passwordShow.value
-                                  ? "carbon:view"
-                                  : "carbon:view-off"
-                              }
-                            />
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    }}
-                  />
-                </>
-              )}
-            </Stack>
-          </>
-        </Stack>
-        <Stack spacing={1} direction="row" flexWrap="wrap" useFlexGap>
-          {operation == OPERATION.NONE && (
-            <LoadingButton
-              color="inherit"
-              size="large"
-              variant="contained"
-              onClick={() => setOperation(OPERATION.CHANGE_EMAIL)}
-            >
-              {t("profile.change_email")}
-            </LoadingButton>
-          )}
-          {operation == OPERATION.NONE && (
-            <LoadingButton
-              color="inherit"
-              size="large"
-              variant="contained"
-              onClick={() => setOperation(OPERATION.CHANGE_PASSWORD)}
-            >
-              {t("profile.change_password")}
-            </LoadingButton>
-          )}
-          {criticalChange && (
-            <LoadingButton
-              color="inherit"
-              size="large"
-              variant="contained"
-              onClick={() => setOperation(OPERATION.NONE)}
-            >
-              {t("profile.cancel")}
-            </LoadingButton>
-          )}
-          <LoadingButton
-            color="inherit"
-            size="large"
-            type="submit"
-            variant="contained"
-            loading={isLoading}
-          >
-            {t("profile.save")}
-          </LoadingButton>
-        </Stack>
-      </FormProvider>
-      <VerifyView
-        t={t}
-        open={verifyEmailOpen}
-        email={watchedEmail?.trim().toLowerCase()}
-        resend={onSubmit}
-        onClose={handleCloseModal}
-      />
-      <Snackbar
-        open={snackbarOpen}
-        autoHideDuration={6000}
-        onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      >
-        <Alert
-          onClose={handleCloseSnackbar}
-          severity="success"
-          variant="filled"
-          sx={{ width: "100%" }}
-        >
-          {t("email.email_changed")}
-        </Alert>
-      </Snackbar>
-    </Container>
-    </Box>
+      {toast}
+    </AccountPage>
   );
 }
+
+export default Profile;

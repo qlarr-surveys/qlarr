@@ -1,16 +1,444 @@
-.mainContainer {
-  margin: auto;
-  /* 800px of content plus a 16px gutter each side, so it clears phone edges. */
-  box-sizing: border-box;
-  max-width: 832px;
-  padding: 0 16px;
-  min-width: 300px;
-  height: calc(100vh - 64px);
-  /* dvh tracks the visible viewport on mobile, so the page itself never scrolls. */
-  height: calc(100dvh - 64px);
-  overflow: auto;
+/* ====== Card and filters ====== */
+
+.card {
+  border: 1px solid #dce0ee;
+  border-radius: 12px;
+  background: #fff;
 }
 
-.content {
-  margin-top: 30px;
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #eceef6;
+}
+
+.cardTitle {
+  flex: 1 1 160px;
+  margin: 0;
+  font: 600 16px/22px Rubik, sans-serif;
+  color: #1b2150;
+}
+
+.count {
+  font-weight: 400;
+  color: #4c5474;
+}
+
+.filter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: 500 13px/18px Rubik, sans-serif;
+  color: #1b2150;
+}
+
+.searchFilter {
+  flex: 0 1 280px;
+  min-width: 200px;
+}
+
+.roleFilter {
+  flex: 0 0 180px;
+}
+
+@media (max-width: 600px) {
+  .searchFilter,
+  .roleFilter {
+    flex: 1 1 100%;
+  }
+}
+
+.control {
+  position: relative;
+  display: flex;
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding-block: 0;
+  padding-inline: 12px;
+  border: 1.5px solid #cfd5e8;
+  border-radius: 8px;
+  background: #fff;
+  font: 400 14px Rubik, sans-serif;
+  color: #1b2150;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #3a46d8;
+  box-shadow: 0 0 0 2px #e3e6ff;
+}
+
+.searchInput {
+  padding-inline-start: 36px;
+}
+
+.select {
+  padding-inline-end: 36px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.searchIcon,
+.chevron {
+  position: absolute;
+  top: 12px;
+  color: #4c5474;
+  pointer-events: none;
+}
+
+.searchIcon {
+  inset-inline-start: 12px;
+}
+
+.chevron {
+  inset-inline-end: 12px;
+}
+
+/* ====== Table ====== */
+
+/* The table keeps its width; on a phone it scrolls sideways in the card. */
+.tableScroll {
+  overflow-x: auto;
+  border-radius: 0 0 12px 12px;
+}
+
+.table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font: 400 14px/19px Rubik, sans-serif;
+  color: #1b2150;
+}
+
+.table th,
+.table td {
+  padding: 12px;
+  text-align: start;
+  vertical-align: middle;
+}
+
+.table th {
+  font-weight: 400;
+}
+
+.table tr > :first-child {
+  padding-inline-start: 20px;
+}
+
+.table tr > :last-child {
+  padding-inline-end: 20px;
+}
+
+.table thead tr {
+  background: #f7f8fb;
+}
+
+.table thead th {
+  padding-block: 10px;
+  font: 600 12.5px/16px Rubik, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #4c5474;
+}
+
+.table tbody tr {
+  border-top: 1px solid #eceef6;
+}
+
+.table .actionsCell {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.sortBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sortBtn:focus-visible {
+  outline: 2px solid #3a46d8;
+  outline-offset: 2px;
+}
+
+/* The arrow keeps its place, so the header doesn't move when it appears. */
+.sortIdle {
+  opacity: 0;
+}
+
+.sortBtn:hover .sortIdle,
+.sortBtn:focus-visible .sortIdle {
+  opacity: 0.5;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Room for an everyday email address on one line when the table scrolls. */
+  min-width: 250px;
+}
+
+.personText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.personName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 14.5px/20px Rubik, sans-serif;
+  color: #1b2150;
+}
+
+.personEmail {
+  font: 400 13px/18px Rubik, sans-serif;
+  color: #4c5474;
+  overflow-wrap: anywhere;
+}
+
+.you {
+  flex: none;
+  height: 20px;
+  box-sizing: border-box;
+  padding: 0 7px;
+  border: 1px solid #d6daf8;
+  border-radius: 10px;
+  background: #eef0ff;
+  font: 600 11px/18px Rubik, sans-serif;
+  color: #2b34a8;
+}
+
+.role {
+  display: block;
+  min-width: 170px;
+  font: 500 14px/19px Rubik, sans-serif;
+}
+
+.roleNote {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 400 12.5px/17px Rubik, sans-serif;
+  color: #4c5474;
+}
+
+.roleNote svg {
+  flex: none;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: #e8f5ee;
+  font: 500 12.5px Rubik, sans-serif;
+  color: #1f6b45;
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #1f7a4d;
+}
+
+.statusInvited {
+  background: #fff7e8;
+  color: #7a4800;
+}
+
+.statusInvited .statusDot {
+  background: #d38b00;
+}
+
+/* ====== Row actions ====== */
+
+.rowBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: 500 13.5px Rubik, sans-serif;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.rowBtn:focus-visible {
+  outline: 2px solid #3a46d8;
+  outline-offset: 1px;
+}
+
+.rowBtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.resendBtn {
+  color: #2b34a8;
+}
+
+.resendBtn:hover:not(:disabled) {
+  background: #eef0ff;
+}
+
+.editBtn {
+  color: #93370d;
+}
+
+.editBtn:hover {
+  background: #fffaeb;
+}
+
+.removeBtn {
+  width: 36px;
+  padding: 0;
+  color: #4c5474;
+}
+
+.removeBtn:hover {
+  background: #fdf1f0;
+  color: #b3261e;
+}
+
+/* Your own row has no remove button; its Edit still lines up with the rest. */
+.removeGap {
+  display: inline-block;
+  width: 36px;
+}
+
+/* ====== Nothing found ====== */
+
+.empty {
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 0;
+  font: 600 15px/21px Rubik, sans-serif;
+  color: #1b2150;
+  overflow-wrap: anywhere;
+}
+
+.emptyText {
+  margin: 4px 0 14px;
+  font: 400 13.5px/19px Rubik, sans-serif;
+  color: #4c5474;
+}
+
+/* ====== Add and edit dialog ====== */
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px 16px;
+}
+
+.formWide {
+  grid-column: 1 / -1;
+}
+
+.roles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.rolesLegend {
+  padding: 0;
+  font: 500 13.5px/18px Rubik, sans-serif;
+  color: #1b2150;
+}
+
+.rolesHint,
+.rolesError {
+  margin: 0;
+  font: 400 13px/18px Rubik, sans-serif;
+}
+
+.rolesHint {
+  color: #4c5474;
+}
+
+.rolesError {
+  color: #b3261e;
+}
+
+.roleCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid #dce0ee;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.roleCardChecked {
+  border-color: #3a46d8;
+  background: #f3f4ff;
+}
+
+.roleCard:has(:focus-visible) {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px #3a46d8;
+}
+
+.roleCard input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: #1b2559;
+  cursor: pointer;
+}
+
+.roleCardText {
+  display: flex;
+  flex-direction: column;
+}
+
+.roleCardTitle {
+  font: 600 14.5px/20px Rubik, sans-serif;
+  color: #1b2150;
+}
+
+.roleCardNote {
+  font: 400 13px/18px Rubik, sans-serif;
+  color: #4c5474;
 }

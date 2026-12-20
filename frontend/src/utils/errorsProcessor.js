@@ -11,6 +11,7 @@ export const PROCESSED_ERRORS = {
   },
 
   UNIDENTIFIED_ERROR: { name: "unidentified_error", handleGlobally: true },
+  TOO_MANY_ATTEMPTS: { name: "too_many_attempts", handleGlobally: true },
   SURVEY_CLOSED: { name: "survey_closed", handleGlobally: false },
   WRONG_RESET_TOKEN: { name: "wrong_reset_token", handleGlobally: false },
   COMPONENT_DELETED: { name: "component_deleted", handleGlobally: false },
@@ -116,9 +117,10 @@ export const processApiError = async ({
     }
   }
 
-  const processed = !error
-    ? PROCESSED_ERRORS.UNIDENTIFIED_ERROR
-    : processError(error);
+  // An answer that isn't the backend's, such as a proxy's 502 page, has no
+  // error name to process.
+  const processed =
+    (error && processError(error)) || PROCESSED_ERRORS.UNIDENTIFIED_ERROR;
   if (processed.handleGlobally) {
     globalErrorHandler(processed);
   }
@@ -132,6 +134,8 @@ export const processError = (e) => {
     return PROCESSED_ERRORS.NETWORK_ERR;
   } else if (e.response?.data?.error) {
     switch (e.response?.data?.error) {
+      case "ThrottlerException":
+        return PROCESSED_ERRORS.TOO_MANY_ATTEMPTS;
       case "WrongCredentialsException":
         return PROCESSED_ERRORS.WRONG_CREDENTIALS;
       case "AutoCompleteMalformedInputException":
