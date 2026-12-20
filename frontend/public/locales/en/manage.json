@@ -264,6 +264,7 @@
     "invalid_survey_dates": "Start Date must be before end date",
     "network_err": "This browser is offline",
     "survey_closed": "This Survey is closed and cannot be edited",
+    "too_many_attempts": "Too many attempts. Wait a few minutes and try again.",
     "unidentified_error": "Unexpected Error occurred, please report to support@qlarr.com",
     "used_confirmation_token": "This confirmation was already user. Try to login with the user you just registered",
     "wrong_credentials": "Wrong email or password",

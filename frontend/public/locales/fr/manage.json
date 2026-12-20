@@ -264,6 +264,7 @@
     "invalid_survey_dates": "La Date de Début doit être antérieure à la date de fin",
     "network_err": "Ce navigateur est hors ligne",
     "survey_closed": "Ce Sondage est fermé et ne peut pas être modifié",
+    "too_many_attempts": "Trop de tentatives. Patientez quelques minutes, puis réessayez.",
     "unidentified_error": "Une Erreur Inattendue s'est produite, veuillez signaler à support@qlarr.com",
     "used_confirmation_token": "Cette confirmation a déjà été utilisée. Essayez de vous connecter avec l'utilisateur que vous venez d'enregistrer",
     "wrong_credentials": "E-mail ou mot de passe incorrect",

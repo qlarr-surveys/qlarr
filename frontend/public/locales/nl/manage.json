@@ -264,6 +264,7 @@
     "invalid_survey_dates": "Startdatum moet voor de einddatum zijn",
     "network_err": "Deze browser is offline",
     "survey_closed": "Deze Enquête is gesloten en kan niet worden bewerkt",
+    "too_many_attempts": "Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.",
     "unidentified_error": "Onverwachte Fout opgetreden, rapporteer aan support@qlarr.com",
     "used_confirmation_token": "Deze bevestiging is al gebruikt. Probeer in te loggen met de gebruiker die je zojuist hebt geregistreerd",
     "wrong_credentials": "Verkeerd e-mailadres of wachtwoord",

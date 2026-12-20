@@ -264,6 +264,7 @@
     "invalid_survey_dates": "A Data de Início deve ser anterior à data de finalização",
     "network_err": "Este navegador está offline",
     "survey_closed": "Esta Pesquisa está fechada e não pode ser editada",
+    "too_many_attempts": "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
     "unidentified_error": "Ocorreu um Erro Inesperado, por favor reporte para support@qlarr.com",
     "used_confirmation_token": "Esta confirmação já foi usada. Tente entrar com o usuário que você acabou de registrar",
     "wrong_credentials": "E-mail ou senha incorretos",

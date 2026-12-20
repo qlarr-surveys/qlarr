@@ -297,6 +297,7 @@
     "network_err": "Dieser Browser ist offline",
     "survey_closed": "Diese Umfrage ist geschlossen und kann nicht bearbeitet werden",
     "survey_quota": "Für diese Umfrage werden leider keine Antworten mehr angenommen.",
+    "too_many_attempts": "Zu viele Versuche. Warten Sie ein paar Minuten und versuchen Sie es erneut.",
     "unidentified_error": "Unerwarteter Fehler aufgetreten, bitte melden Sie sich an support@qlarr.com",
     "used_confirmation_token": "Diese Bestätigung war bereits ein Benutzer. Versuchen Sie, sich mit dem Benutzer anzumelden, den Sie gerade registriert haben",
     "wrong_confirmation_token": "Dieses Bestätigungs-Token ist falsch, bitte registrieren Sie sich noch einmal",
