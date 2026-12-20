@@ -13,11 +13,12 @@
     "download": "Downloaden",
     "delete_survey": "Enquête verwijderen"
   },
-  "add_user": {
-    "cancel": "Annuleren",
-    "roles": "Rollen",
-    "save": "Opslaan",
-    "title": "Nieuwe Gebruiker Toevoegen"
+  "account": {
+    "title": "Account",
+    "back": "Terug",
+    "breadcrumb": "Kruimelpad",
+    "menu": "Accountmenu, {{name}}",
+    "email_format": "Vul een e-mailadres in met de vorm name@example.com."
   },
   "timezone_info": "We gebruiken je lokale tijdzone om de enquête vervaltijd te berekenen.",
   "timezone_tooltip": "De enquête verloopt om 00:00 op de geselecteerde einddatum in je lokale tijdzone",
@@ -115,9 +116,6 @@
     "edit_description": "Enquêtebeschrijving bewerken",
     "delete_survey_title": "“{{survey_name}}” verwijderen?"
   },
-  "edit_user": {
-    "title": "Gebruiker Bewerken"
-  },
   "stop_survey": {
     "title": "Deze enquête stoppen",
     "description": "Kies hoe je het verzamelen van antwoorden wilt stoppen. Je kunt de enquête permanent sluiten (alleen gegevens kopiëren of exporteren) of tijdelijk laten verlopen.",
@@ -143,8 +141,6 @@
   "error_title": "Fout",
   "error": {
     "invalid_email": "Ongeldige E-mail",
-    "invalid_first_name": "Ongeldige Voornaam",
-    "invalid_last_name": "Ongeldige Achternaam",
     "invalid_password": "Wachtwoord moet minimaal 8 tekens lang zijn en een mix van hoofdletters, kleine letters en cijfers bevatten.",
     "incorrect_password": "Wachtwoord is onjuist.",
     "password_should_match": "Wachtwoord moet overeenkomen",
@@ -152,7 +148,6 @@
     "last_name_too_long": "Achternaam moet 50 tekens of minder zijn.",
     "required": "Is verplicht",
     "at_least_one_role": "Ten minste één rol moet worden geselecteerd.",
-    "roles_required": "Rollen zijn verplicht.",
     "survey_expired": "Enquête Verlopen",
     "page_not_found": "Pagina niet gevonden",
     "unauthorized": "Niet geautoriseerd",
@@ -166,7 +161,6 @@
     "time": "Tijd",
     "title": "Reactie Gebeurtenissen"
   },
-  "firstname_required": "Voornaam is Verplicht",
   "forgot_password": {
     "helper_text": "Voer het e-mailadres in dat aan je account is gekoppeld en we sturen je een link per e-mail om je wachtwoord te resetten.",
     "send": "Verzenden",
@@ -222,7 +216,6 @@
     "nl": "Nederlands"
   },
   "last_modified": "Laatst Gewijzigd:",
-  "lastname_required": "Achternaam is Verplicht",
   "login": {
     "dont_have_acc": "Geen account?",
     "forgot_password": "Wachtwoord vergeten?",
@@ -259,6 +252,7 @@
   "processed_errors": {
     "invalid_file_for_survey_export": "Dit ZIP bestand bevat geen geldige Qlarr Enquête. Controleer of je de enquête correct hebt geëxporteerd.",
     "backend_down": "Backend is Onbereikbaar... Probeer het later opnieuw",
+    "code_invalid": "Ongeldige code. Probeer het opnieuw.",
     "duplicate_email": "E-mailadres is al geregistreerd.",
     "duplicate_survey_name": "Dubbele Enquête Naam",
     "autocomplete_malformed_input": "Onjuist Geformatteerde Invoer: Bestand moet een JSON-array zijn die alleen tekenreeksen bevat",
@@ -286,23 +280,55 @@
     "user_already_confirmed": "Deze gebruiker heeft de uitnodiging al geaccepteerd.",
     "survey_not_found": "Deze enquête bestaat niet of is verwijderd"
   },
-  "processed_successes": {
-    "copied": "Gekopieerd naar klembord",
-    "invitation_resent": "Uitnodiging opnieuw verzonden",
-    "no_changes": "Geen wijzigingen om op te slaan",
-    "updated": "Succesvol bijgewerkt"
-  },
   "profile": {
-    "cancel": "Annuleren",
-    "change_email": "E-mail Wijzigen",
-    "change_password": "Wachtwoord Wijzigen",
-    "hint": "Wanneer je je e-mail of wachtwoord wijzigt, word je uitgelogd",
-    "password_required": "Huidig Wachtwoord is Verplicht om je e-mail of wachtwoord te kunnen bewerken",
-    "save": "Opslaan",
     "title": "Profiel",
-    "manage_users": "Gebruikers Beheren",
-    "logout": "Uitloggen",
-    "section_personal": "Persoonlijk"
+    "subtitle": "Je naam en de gegevens waarmee je inlogt bij Qlarr.",
+    "personal_title": "Persoonlijke gegevens",
+    "personal_note": "Zichtbaar voor teamgenoten in deze werkruimte.",
+    "enter_first_name": "Vul je voornaam in.",
+    "enter_last_name": "Vul je achternaam in.",
+    "unsaved": "Niet-opgeslagen wijzigingen",
+    "discard": "Verwerpen",
+    "save": "Wijzigingen opslaan",
+    "saved": "Profiel opgeslagen.",
+    "security_title": "Inloggen en beveiliging",
+    "security_note": "Voor beide wijzigingen is je huidige wachtwoord nodig.",
+    "email_note": "Wordt gebruikt om in te loggen en voor accountmeldingen.",
+    "change_email": "E-mail wijzigen",
+    "pending": "We hebben een 6-cijferige code gestuurd naar <b>{{email}}</b>. Je inlog-e-mail verandert zodra je die invoert.",
+    "enter_code": "Code invoeren",
+    "change_password": "Wachtwoord wijzigen",
+    "leave_title": "Niet-opgeslagen wijzigingen verwerpen?",
+    "leave_text": "De wijzigingen in je naam zijn niet opgeslagen. Als je nu weggaat, gaan ze verloren.",
+    "keep_editing": "Verder bewerken",
+    "discard_and_leave": "Verwerpen en verlaten",
+    "email_intro": "We sturen een 6-cijferige code naar het nieuwe adres. Je blijft inloggen met <b>{{email}}</b> totdat je die invoert. Daarna word je overal uitgelogd.",
+    "new_email": "Nieuw e-mailadres",
+    "enter_new_email": "Vul je nieuwe e-mailadres in.",
+    "same_email": "Dit is al je e-mailadres.",
+    "enter_current_password": "Vul je huidige wachtwoord in.",
+    "send_code": "Code versturen",
+    "code_title": "Voer de code in",
+    "code_intro": "We hebben een 6-cijferige code gestuurd naar <b>{{email}}</b>. Voer die in om je nieuwe e-mailadres te bevestigen.",
+    "code_label": "6-cijferige code",
+    "code_format": "Vul de 6 cijfers van de code in.",
+    "code_resent": "Nieuwe code verstuurd.",
+    "confirm_email": "E-mail bevestigen",
+    "password_intro": "Je wordt overal uitgelogd en moet opnieuw inloggen met het nieuwe wachtwoord.",
+    "new_password": "Nieuw wachtwoord",
+    "confirm_new_password": "Nieuw wachtwoord bevestigen",
+    "rules_label": "Wachtwoordvereisten",
+    "rule_length": "Minimaal 8 tekens",
+    "rule_lowercase": "Een kleine letter",
+    "rule_uppercase": "Een hoofdletter",
+    "rule_number": "Een cijfer",
+    "rule_met": "(voldaan)",
+    "rule_not_met": "(nog niet voldaan)",
+    "rules_unmet": "Voldoe aan alle bovenstaande vereisten.",
+    "passwords_differ": "De wachtwoorden komen niet overeen.",
+    "show_passwords": "Wachtwoorden tonen",
+    "password_changed": "Wachtwoord gewijzigd.",
+    "logout": "Uitloggen"
   },
   "registered": "geregistreerd",
   "reset_password": {
@@ -628,20 +654,61 @@
   "surveyor_auditor": "enquêteur auditor",
   "surveyors": "enquêteurs",
   "users_manage": {
-    "users": "Gebruikers",
-    "add_user": "Gebruiker Toevoegen",
-    "delete_title": "Weet je zeker dat je gebruiker wilt verwijderen: {{name}} ?",
-    "email": "E-mail",
+    "title": "Gebruikers beheren",
+    "subtitle": "Voeg mensen toe aan je Qlarr-werkruimte, bewerk hun gegevens en bepaal wat iedereen kan doen.",
+    "add_user": "Gebruiker toevoegen",
+    "members": "Leden van de werkruimte",
+    "count_one": "{{count}} gebruiker",
+    "count_other": "{{count}} gebruikers",
+    "count_filtered_one": "{{shown}} van {{count}} gebruiker",
+    "count_filtered_other": "{{shown}} van {{count}} gebruikers",
+    "search": "Zoeken",
+    "search_placeholder": "Naam of e-mail",
+    "role": "Rol",
+    "all_roles": "Alle rollen",
     "name": "Naam",
-    "roles": "Rollen",
-    "title_delete": "Verwijderen",
-    "title_edit": "Bewerken",
     "status": "Status",
+    "actions": "Acties",
+    "you": "Jij",
+    "own_role": "Je kunt je eigen rol niet wijzigen.",
     "active": "Actief",
-    "invitation_sent": "Uitnodiging Verzonden",
-    "resend_invitation": "Uitnodiging Opnieuw Verzenden",
-    "learn_about_roles": "Meer informatie over gebruikersrollen",
-    "roles_info": "<strong>Super Admin</strong> — Volledige toegang tot alle functies, inclusief gebruikersbeheer, enquêtes aanmaken en systeeminstellingen.<br/><br/><strong>Enquête Admin</strong> — Kan enquêtes aanmaken en beheren, toegang tot ontwerp, instellingen, reacties en analyses.<br/><br/><strong>Analist</strong> — Kan enquêtereacties en analyses bekijken, en enquêtes voorvertonen.<br/><br/><strong>Enquêteur</strong> — Kan enquêtereacties verzamelen via de mobiele app, en enquêtes voorvertonen."
+    "invited": "Uitgenodigd",
+    "resend": "Uitnodiging opnieuw versturen",
+    "resend_to": "Uitnodiging opnieuw versturen naar {{name}}",
+    "resent": "Uitnodiging opnieuw verstuurd naar {{email}}.",
+    "edit": "Bewerken",
+    "edit_own": "Je profiel bewerken",
+    "edit_named": "{{name}} bewerken",
+    "remove_user": "Gebruiker verwijderen",
+    "remove_named": "{{name}} verwijderen",
+    "no_match": "Geen gebruikers gevonden voor “{{query}}”",
+    "no_role_match": "Geen gebruikers met deze rol",
+    "no_match_hint": "Probeer een andere naam of e-mail, of toon alle rollen.",
+    "clear_filters": "Zoekopdracht en filters wissen",
+    "edit_user": "Gebruiker bewerken",
+    "add_intro": "Deze persoon krijgt een e-mail met een link om een wachtwoord in te stellen en lid te worden van deze werkruimte.",
+    "edit_intro": "Werk de naam en rol bij. Een nieuwe rol geldt vanaf de volgende keer inloggen of wanneer de sessie wordt vernieuwd.",
+    "enter_first_name": "Vul een voornaam in.",
+    "enter_last_name": "Vul een achternaam in.",
+    "enter_email": "Vul een e-mailadres in.",
+    "email_locked": "Alleen deze persoon kan het eigen e-mailadres wijzigen, via het eigen profiel.",
+    "email_locked_invited": "Wil je een ander adres uitnodigen? Annuleer deze uitnodiging en voeg de gebruiker opnieuw toe.",
+    "roles_hint": "Analist en Enquêteur kunnen worden gecombineerd.",
+    "role_description": {
+      "survey_admin": "Enquêtes maken en beheren, en de instellingen, reacties en analyses bekijken.",
+      "super_admin": "Alles wat een enquêtebeheerder kan, plus gebruikers toevoegen, bewerken en verwijderen.",
+      "analyst": "Reacties en analyses bekijken, en enquêtes voorvertonen.",
+      "surveyor": "Reacties verzamelen in de mobiele app, en enquêtes voorvertonen."
+    },
+    "save": "Wijzigingen opslaan",
+    "added": "{{name}} toegevoegd. Er is een uitnodiging gestuurd naar {{email}}.",
+    "saved": "Wijzigingen voor {{name}} opgeslagen.",
+    "remove_title": "{{name}} verwijderen?",
+    "remove_text": "Deze persoon verliest de toegang tot deze werkruimte. Gemaakte enquêtes en resultaten blijven in de werkruimte.",
+    "remove_invited_text": "De uitnodigingslink werkt dan niet meer. Je kunt deze persoon later opnieuw uitnodigen.",
+    "cancel_invite": "Uitnodiging annuleren",
+    "invite_cancelled": "Uitnodiging voor {{name}} geannuleerd.",
+    "removed": "{{name}} is verwijderd uit de werkruimte."
   },
   "launch": {
     "publish_text": "Vergeet niet je enquête te publiceren om de wijzigingen die je hebt aangebracht toe te passen.",
@@ -667,13 +734,8 @@
   },
   "email": {
     "check": "Controleer je E-mail",
-    "confirmation_code1": "We hebben een 6-cijferige bevestigingscode per e-mail gestuurd naar",
-    "confirmation_code2": ", voer de code in het onderstaande vak in om je e-mail te verifiëren.",
-    "verify": "Verifiëren",
     "dont_have_code": "Geen code?",
     "resend_code": "Code opnieuw verzenden",
-    "code_required": "Code is verplicht",
-    "code_characters": "Code moet minimaal 6 cijfers bevatten",
     "email_changed": "Je e-mail is succesvol bijgewerkt!"
   },
   "tooltips": {
@@ -698,12 +760,10 @@
     "format_excel": "Excel"
   },
   "aria": {
-    "users_table": "Gebruikerstabel",
     "answers_table": "Antwoordentabel",
     "preview_mode_tabs": "Voorbeeldmodus tabbladen"
   },
   "alt": {
-    "email_inbox": "E-mail inbox",
     "reset_password": "Wachtwoord opnieuw instellen"
   },
   "preview_page": {

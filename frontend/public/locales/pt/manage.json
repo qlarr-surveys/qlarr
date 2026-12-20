@@ -13,11 +13,12 @@
     "download": "Baixar",
     "delete_survey": "Excluir pesquisa"
   },
-  "add_user": {
-    "cancel": "Cancelar",
-    "roles": "Funções",
-    "save": "Salvar",
-    "title": "Adicionar Novo Usuário"
+  "account": {
+    "title": "Conta",
+    "back": "Voltar",
+    "breadcrumb": "Navegação estrutural",
+    "menu": "Menu da conta, {{name}}",
+    "email_format": "Digite um e-mail no formato name@example.com."
   },
   "timezone_info": "Usamos seu fuso horário local para calcular o tempo de expiração da pesquisa.",
   "timezone_tooltip": "A pesquisa expirará às 00:00 na data de finalização selecionada em seu fuso horário local",
@@ -115,9 +116,6 @@
     "edit_description": "Editar a descrição da pesquisa",
     "delete_survey_title": "Excluir “{{survey_name}}”?"
   },
-  "edit_user": {
-    "title": "Editar Usuário"
-  },
   "stop_survey": {
     "title": "Parar esta pesquisa",
     "description": "Escolha como deseja parar de coletar respostas. Você pode fechar a pesquisa permanentemente (apenas copiar ou exportar dados) ou expirá-la temporariamente.",
@@ -143,8 +141,6 @@
   "error_title": "Erro",
   "error": {
     "invalid_email": "E-mail Inválido",
-    "invalid_first_name": "Nome Inválido",
-    "invalid_last_name": "Sobrenome Inválido",
     "invalid_password": "A senha deve ter pelo menos 8 caracteres e incluir uma mistura de letras maiúsculas, minúsculas e números.",
     "incorrect_password": "A senha está incorreta.",
     "password_should_match": "A senha deve corresponder",
@@ -152,7 +148,6 @@
     "last_name_too_long": "O sobrenome deve ter 50 caracteres ou menos.",
     "required": "É obrigatório",
     "at_least_one_role": "Pelo menos uma função deve ser selecionada.",
-    "roles_required": "As funções são obrigatórias.",
     "survey_expired": "Pesquisa Expirada",
     "page_not_found": "Página não encontrada",
     "unauthorized": "Não autorizado",
@@ -166,7 +161,6 @@
     "time": "Hora",
     "title": "Eventos de Resposta"
   },
-  "firstname_required": "O Nome é Obrigatório",
   "forgot_password": {
     "helper_text": "Por favor insira o endereço de e-mail associado à sua conta e enviaremos um link por e-mail para redefinir sua senha.",
     "send": "Enviar",
@@ -222,7 +216,6 @@
     "nl": "Holandês"
   },
   "last_modified": "Última Modificação:",
-  "lastname_required": "O Sobrenome é Obrigatório",
   "login": {
     "dont_have_acc": "Não tem uma conta?",
     "forgot_password": "Esqueceu a senha?",
@@ -259,6 +252,7 @@
   "processed_errors": {
     "invalid_file_for_survey_export": "Este arquivo ZIP não contém uma Pesquisa Qlarr válida. Por favor verifique se você exportou a pesquisa corretamente.",
     "backend_down": "O Servidor não está Acessível... Por favor Tente novamente mais tarde",
+    "code_invalid": "Código inválido. Por favor tente novamente.",
     "duplicate_email": "O endereço de e-mail já está registrado.",
     "duplicate_survey_name": "Nome de Pesquisa Duplicado",
     "autocomplete_malformed_input": "Entrada Malformada: O arquivo deve ser um array JSON contendo apenas strings",
@@ -286,23 +280,55 @@
     "user_already_confirmed": "Este usuário já aceitou o convite.",
     "survey_not_found": "Esta pesquisa não existe ou foi excluída"
   },
-  "processed_successes": {
-    "copied": "Copiado para a área de transferência",
-    "invitation_resent": "Convite reenviado",
-    "no_changes": "Não há alterações para salvar",
-    "updated": "Atualizado com sucesso"
-  },
   "profile": {
-    "cancel": "Cancelar",
-    "change_email": "Alterar E-mail",
-    "change_password": "Alterar Senha",
-    "hint": "Quando você alterar seu e-mail ou senha, será desconectado",
-    "password_required": "A Senha Atual é Obrigatória para poder editar seu e-mail ou senha",
-    "save": "Salvar",
     "title": "Perfil",
-    "manage_users": "Gerenciar Usuários",
-    "logout": "Sair",
-    "section_personal": "Pessoal"
+    "subtitle": "Seu nome e os dados que você usa para entrar no Qlarr.",
+    "personal_title": "Dados pessoais",
+    "personal_note": "Visíveis para os colegas neste espaço de trabalho.",
+    "enter_first_name": "Digite seu nome.",
+    "enter_last_name": "Digite seu sobrenome.",
+    "unsaved": "Alterações não salvas",
+    "discard": "Descartar",
+    "save": "Salvar alterações",
+    "saved": "Perfil salvo.",
+    "security_title": "Login e segurança",
+    "security_note": "Para alterar qualquer um deles, sua senha atual é solicitada.",
+    "email_note": "Usado para entrar e para avisos da conta.",
+    "change_email": "Alterar e-mail",
+    "pending": "Enviamos um código de 6 dígitos para <b>{{email}}</b>. Seu e-mail de login muda assim que você o digitar.",
+    "enter_code": "Digitar código",
+    "change_password": "Alterar senha",
+    "leave_title": "Descartar alterações não salvas?",
+    "leave_text": "As alterações no seu nome não foram salvas. Se você sair agora, elas serão perdidas.",
+    "keep_editing": "Continuar editando",
+    "discard_and_leave": "Descartar e sair",
+    "email_intro": "Enviaremos um código de 6 dígitos para o novo endereço. Você continua entrando com <b>{{email}}</b> até digitá-lo. Depois, sua sessão será encerrada em todos os dispositivos.",
+    "new_email": "Novo e-mail",
+    "enter_new_email": "Digite seu novo e-mail.",
+    "same_email": "Este já é o seu e-mail.",
+    "enter_current_password": "Digite sua senha atual.",
+    "send_code": "Enviar código",
+    "code_title": "Digite o código",
+    "code_intro": "Enviamos um código de 6 dígitos para <b>{{email}}</b>. Digite-o para confirmar seu novo e-mail.",
+    "code_label": "Código de 6 dígitos",
+    "code_format": "Digite os 6 dígitos do código.",
+    "code_resent": "Novo código enviado.",
+    "confirm_email": "Confirmar e-mail",
+    "password_intro": "Sua sessão será encerrada em todos os dispositivos e você precisará entrar novamente com a nova senha.",
+    "new_password": "Nova senha",
+    "confirm_new_password": "Confirmar nova senha",
+    "rules_label": "Requisitos da senha",
+    "rule_length": "Pelo menos 8 caracteres",
+    "rule_lowercase": "Uma letra minúscula",
+    "rule_uppercase": "Uma letra maiúscula",
+    "rule_number": "Um número",
+    "rule_met": "(atendido)",
+    "rule_not_met": "(ainda não atendido)",
+    "rules_unmet": "Atenda a todos os requisitos acima.",
+    "passwords_differ": "As senhas não coincidem.",
+    "show_passwords": "Mostrar senhas",
+    "password_changed": "Senha alterada.",
+    "logout": "Sair"
   },
   "registered": "registrado",
   "reset_password": {
@@ -628,20 +654,61 @@
   "surveyor_auditor": "auditor de pesquisador",
   "surveyors": "pesquisadores",
   "users_manage": {
-    "users": "Usuários",
-    "add_user": "Adicionar Usuário",
-    "delete_title": "Tem certeza de que deseja excluir o usuário: {{name}} ?",
-    "email": "E-mail",
+    "title": "Gerenciar usuários",
+    "subtitle": "Adicione pessoas ao seu espaço de trabalho do Qlarr, edite os dados delas e escolha o que cada uma pode fazer.",
+    "add_user": "Adicionar usuário",
+    "members": "Membros do espaço de trabalho",
+    "count_one": "{{count}} usuário",
+    "count_other": "{{count}} usuários",
+    "count_filtered_one": "Mostrando {{shown}} de {{count}} usuário",
+    "count_filtered_other": "Mostrando {{shown}} de {{count}} usuários",
+    "search": "Buscar",
+    "search_placeholder": "Nome ou e-mail",
+    "role": "Função",
+    "all_roles": "Todas as funções",
     "name": "Nome",
-    "roles": "Funções",
-    "title_delete": "Excluir",
-    "title_edit": "Editar",
     "status": "Status",
+    "actions": "Ações",
+    "you": "Você",
+    "own_role": "Você não pode alterar sua própria função.",
     "active": "Ativo",
-    "invitation_sent": "Convite Enviado",
-    "resend_invitation": "Reenviar Convite",
-    "learn_about_roles": "Saiba mais sobre os papéis de usuário",
-    "roles_info": "<strong>Super Admin</strong> — Acesso total a todos os recursos, incluindo gerenciamento de usuários, criação de pesquisas e configurações do sistema.<br/><br/><strong>Admin de Pesquisas</strong> — Pode criar e gerenciar pesquisas, acessar design, configurações, respostas e análises.<br/><br/><strong>Analista</strong> — Pode visualizar respostas e análises de pesquisas, e pré-visualizar pesquisas.<br/><br/><strong>Pesquisador</strong> — Pode coletar respostas de pesquisas pelo aplicativo móvel, e pré-visualizar pesquisas."
+    "invited": "Convidado",
+    "resend": "Reenviar convite",
+    "resend_to": "Reenviar convite para {{name}}",
+    "resent": "Convite reenviado para {{email}}.",
+    "edit": "Editar",
+    "edit_own": "Editar seu perfil",
+    "edit_named": "Editar {{name}}",
+    "remove_user": "Remover usuário",
+    "remove_named": "Remover {{name}}",
+    "no_match": "Nenhum usuário corresponde a “{{query}}”",
+    "no_role_match": "Nenhum usuário com esta função",
+    "no_match_hint": "Tente outro nome ou e-mail, ou mostre todas as funções.",
+    "clear_filters": "Limpar busca e filtros",
+    "edit_user": "Editar usuário",
+    "add_intro": "A pessoa receberá um e-mail com um link para definir uma senha e entrar neste espaço de trabalho.",
+    "edit_intro": "Atualize o nome e a função. A nova função vale a partir do próximo login ou da próxima atualização da sessão.",
+    "enter_first_name": "Digite um nome.",
+    "enter_last_name": "Digite um sobrenome.",
+    "enter_email": "Digite um e-mail.",
+    "email_locked": "Somente a própria pessoa pode alterar o e-mail, no perfil dela.",
+    "email_locked_invited": "Para convidar outro endereço, cancele este convite e adicione o usuário novamente.",
+    "roles_hint": "Analista e Pesquisador podem ser combinados.",
+    "role_description": {
+      "survey_admin": "Criar e gerenciar pesquisas, e ver suas configurações, respostas e análises.",
+      "super_admin": "Tudo o que um administrador de pesquisa pode fazer, além de adicionar, editar e remover usuários.",
+      "analyst": "Ver respostas e análises, e pré-visualizar pesquisas.",
+      "surveyor": "Coletar respostas no aplicativo móvel e pré-visualizar pesquisas."
+    },
+    "save": "Salvar alterações",
+    "added": "{{name}} foi adicionado. Um convite foi enviado para {{email}}.",
+    "saved": "Alterações de {{name}} salvas.",
+    "remove_title": "Remover {{name}}?",
+    "remove_text": "A pessoa perderá o acesso a este espaço de trabalho. As pesquisas e os resultados que ela criou permanecem.",
+    "remove_invited_text": "O link do convite deixará de funcionar. Você pode convidar a pessoa novamente mais tarde.",
+    "cancel_invite": "Cancelar convite",
+    "invite_cancelled": "Convite de {{name}} cancelado.",
+    "removed": "{{name}} foi removido do espaço de trabalho."
   },
   "launch": {
     "publish_text": "Não esqueça de publicar sua pesquisa para aplicar as alterações que você fez.",
@@ -667,13 +734,8 @@
   },
   "email": {
     "check": "Verifique seu E-mail",
-    "confirmation_code1": "Enviamos um código de confirmação de 6 dígitos por e-mail para",
-    "confirmation_code2": ", por favor insira o código na caixa abaixo para verificar seu e-mail.",
-    "verify": "Verificar",
     "dont_have_code": "Não tem um código?",
     "resend_code": "Reenviar código",
-    "code_required": "O código é obrigatório",
-    "code_characters": "O código deve ter pelo menos 6 números",
     "email_changed": "Seu e-mail foi atualizado com sucesso!"
   },
   "tooltips": {
@@ -698,12 +760,10 @@
     "format_excel": "Excel"
   },
   "aria": {
-    "users_table": "Tabela de usuários",
     "answers_table": "Tabela de respostas",
     "preview_mode_tabs": "Guias do modo de visualização"
   },
   "alt": {
-    "email_inbox": "Caixa de entrada de e-mail",
     "reset_password": "Redefinir senha"
   },
   "preview_page": {

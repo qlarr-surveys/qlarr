@@ -188,7 +188,7 @@ function Web() {
           <Suspense fallback={<LoadingIndicator />}>
             <PrivateComponent>
               <ForceRole roles={[ROLES.SUPER_ADMIN]}>
-                <ManagePageWrapper headerOptions={HEADER_OPTIONS.GENERAL} allowSmallScreens>
+                <ManagePageWrapper headerOptions={HEADER_OPTIONS.NONE} allowSmallScreens>
                   <ManageUsers />
                 </ManagePageWrapper>
               </ForceRole>
@@ -201,7 +201,7 @@ function Web() {
         element={
           <Suspense fallback={<LoadingIndicator />}>
             <PrivateComponent>
-              <ManagePageWrapper headerOptions={HEADER_OPTIONS.GENERAL} allowSmallScreens>
+              <ManagePageWrapper headerOptions={HEADER_OPTIONS.NONE} allowSmallScreens>
                 <ProfileView />
               </ManagePageWrapper>
             </PrivateComponent>

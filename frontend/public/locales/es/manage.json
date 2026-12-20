@@ -13,11 +13,12 @@
     "download": "Descargar",
     "delete_survey": "Eliminar encuesta"
   },
-  "add_user": {
-    "cancel": "Cancelar",
-    "roles": "Roles",
-    "save": "Guardar",
-    "title": "Agregar Nuevo Usuario"
+  "account": {
+    "title": "Cuenta",
+    "back": "Volver",
+    "breadcrumb": "Ruta de navegación",
+    "menu": "Menú de la cuenta, {{name}}",
+    "email_format": "Introduce un correo con el formato name@example.com."
   },
   "timezone_info": "Usamos tu zona horaria local para calcular el tiempo de expiración de la encuesta.",
   "timezone_tooltip": "La encuesta expirará a las 00:00 en la fecha de finalización seleccionada en tu zona horaria local",
@@ -115,9 +116,6 @@
     "edit_description": "Editar la descripción de la encuesta",
     "delete_survey_title": "¿Eliminar “{{survey_name}}”?"
   },
-  "edit_user": {
-    "title": "Editar Usuario"
-  },
   "stop_survey": {
     "title": "Detener esta encuesta",
     "description": "Elige cómo quieres dejar de recopilar respuestas. Puedes cerrar la encuesta permanentemente (solo copiar o exportar datos) o hacer que expire temporalmente.",
@@ -143,8 +141,6 @@
   "error_title": "Error",
   "error": {
     "invalid_email": "Correo Electrónico Inválido",
-    "invalid_first_name": "Nombre Inválido",
-    "invalid_last_name": "Apellido Inválido",
     "invalid_password": "La contraseña debe tener al menos 8 caracteres e incluir una mezcla de letras mayúsculas, minúsculas y números.",
     "incorrect_password": "La contraseña es incorrecta.",
     "password_should_match": "La contraseña debe coincidir",
@@ -152,7 +148,6 @@
     "last_name_too_long": "El apellido debe tener 50 caracteres o menos.",
     "required": "Es requerido",
     "at_least_one_role": "Debe seleccionarse al menos un rol.",
-    "roles_required": "Los roles son requeridos.",
     "survey_expired": "Encuesta Expirada",
     "page_not_found": "Página no encontrada",
     "unauthorized": "No autorizado",
@@ -166,7 +161,6 @@
     "time": "Hora",
     "title": "Eventos de Respuesta"
   },
-  "firstname_required": "El Nombre es Requerido",
   "forgot_password": {
     "helper_text": "Por favor ingresa la dirección de correo electrónico asociada con tu cuenta y te enviaremos un enlace por correo para restablecer tu contraseña.",
     "send": "Enviar",
@@ -222,7 +216,6 @@
     "nl": "Neerlandés"
   },
   "last_modified": "Última Modificación:",
-  "lastname_required": "El Apellido es Requerido",
   "login": {
     "dont_have_acc": "¿No tienes una cuenta?",
     "forgot_password": "¿Olvidaste tu contraseña?",
@@ -259,6 +252,7 @@
   "processed_errors": {
     "invalid_file_for_survey_export": "Este archivo ZIP no contiene una Encuesta Qlarr válida. Por favor verifica que hayas exportado la encuesta correctamente.",
     "backend_down": "El Servidor no es Alcanzable... Por favor Intenta de nuevo más tarde",
+    "code_invalid": "Código inválido. Por favor intenta de nuevo.",
     "duplicate_email": "La dirección de correo electrónico ya está registrada.",
     "duplicate_survey_name": "Nombre de Encuesta Duplicado",
     "autocomplete_malformed_input": "Entrada Malformada: El archivo debe ser un array JSON que contenga solo cadenas de texto",
@@ -286,23 +280,55 @@
     "user_already_confirmed": "Este usuario ya ha aceptado la invitación.",
     "survey_not_found": "Esta encuesta no existe o fue eliminada"
   },
-  "processed_successes": {
-    "copied": "Copiado al portapapeles",
-    "invitation_resent": "Invitación reenviada",
-    "no_changes": "No hay cambios para guardar",
-    "updated": "Actualizado exitosamente"
-  },
   "profile": {
-    "cancel": "Cancelar",
-    "change_email": "Cambiar Correo Electrónico",
-    "change_password": "Cambiar Contraseña",
-    "hint": "Cuando cambies tu correo electrónico o contraseña, serás desconectado",
-    "password_required": "La Contraseña Actual es Requerida para poder editar tu correo electrónico o contraseña",
-    "save": "Guardar",
     "title": "Perfil",
-    "manage_users": "Administrar Usuarios",
-    "logout": "Cerrar Sesión",
-    "section_personal": "Personal"
+    "subtitle": "Tu nombre y los datos que usas para iniciar sesión en Qlarr.",
+    "personal_title": "Datos personales",
+    "personal_note": "Visibles para tus compañeros en este espacio de trabajo.",
+    "enter_first_name": "Introduce tu nombre.",
+    "enter_last_name": "Introduce tu apellido.",
+    "unsaved": "Cambios sin guardar",
+    "discard": "Descartar",
+    "save": "Guardar cambios",
+    "saved": "Perfil guardado.",
+    "security_title": "Inicio de sesión y seguridad",
+    "security_note": "Para cambiar cualquiera de los dos se pide tu contraseña actual.",
+    "email_note": "Se usa para iniciar sesión y para los avisos de la cuenta.",
+    "change_email": "Cambiar correo",
+    "pending": "Enviamos un código de 6 dígitos a <b>{{email}}</b>. Tu correo de inicio de sesión cambiará cuando lo introduzcas.",
+    "enter_code": "Introducir código",
+    "change_password": "Cambiar contraseña",
+    "leave_title": "¿Descartar los cambios sin guardar?",
+    "leave_text": "Los cambios en tu nombre no se han guardado. Si sales ahora, se perderán.",
+    "keep_editing": "Seguir editando",
+    "discard_and_leave": "Descartar y salir",
+    "email_intro": "Enviaremos un código de 6 dígitos a la nueva dirección. Seguirás iniciando sesión con <b>{{email}}</b> hasta que lo introduzcas. Después se cerrará tu sesión en todos los dispositivos.",
+    "new_email": "Nuevo correo",
+    "enter_new_email": "Introduce tu nuevo correo electrónico.",
+    "same_email": "Este ya es tu correo.",
+    "enter_current_password": "Introduce tu contraseña actual.",
+    "send_code": "Enviar código",
+    "code_title": "Introduce el código",
+    "code_intro": "Enviamos un código de 6 dígitos a <b>{{email}}</b>. Introdúcelo para confirmar tu nuevo correo.",
+    "code_label": "Código de 6 dígitos",
+    "code_format": "Introduce los 6 dígitos del código.",
+    "code_resent": "Nuevo código enviado.",
+    "confirm_email": "Confirmar correo",
+    "password_intro": "Se cerrará tu sesión en todos los dispositivos y tendrás que volver a iniciarla con la nueva contraseña.",
+    "new_password": "Nueva contraseña",
+    "confirm_new_password": "Confirmar nueva contraseña",
+    "rules_label": "Requisitos de la contraseña",
+    "rule_length": "Al menos 8 caracteres",
+    "rule_lowercase": "Una letra minúscula",
+    "rule_uppercase": "Una letra mayúscula",
+    "rule_number": "Un número",
+    "rule_met": "(cumplido)",
+    "rule_not_met": "(aún no cumplido)",
+    "rules_unmet": "Cumple todos los requisitos anteriores.",
+    "passwords_differ": "Las contraseñas no coinciden.",
+    "show_passwords": "Mostrar contraseñas",
+    "password_changed": "Contraseña cambiada.",
+    "logout": "Cerrar sesión"
   },
   "registered": "registrado",
   "reset_password": {
@@ -628,20 +654,61 @@
   "surveyor_auditor": "auditor de encuestador",
   "surveyors": "encuestadores",
   "users_manage": {
-    "users": "Usuarios",
-    "add_user": "Agregar Usuario",
-    "delete_title": "¿Estás seguro de que quieres eliminar al usuario: {{name}} ?",
-    "email": "Correo Electrónico",
+    "title": "Administrar usuarios",
+    "subtitle": "Añade personas a tu espacio de trabajo de Qlarr, edita sus datos y elige qué puede hacer cada una.",
+    "add_user": "Añadir usuario",
+    "members": "Miembros del espacio de trabajo",
+    "count_one": "{{count}} usuario",
+    "count_other": "{{count}} usuarios",
+    "count_filtered_one": "Mostrando {{shown}} de {{count}} usuario",
+    "count_filtered_other": "Mostrando {{shown}} de {{count}} usuarios",
+    "search": "Buscar",
+    "search_placeholder": "Nombre o correo",
+    "role": "Rol",
+    "all_roles": "Todos los roles",
     "name": "Nombre",
-    "roles": "Roles",
-    "title_delete": "Eliminar",
-    "title_edit": "Editar",
     "status": "Estado",
+    "actions": "Acciones",
+    "you": "Tú",
+    "own_role": "No puedes cambiar tu propio rol.",
     "active": "Activo",
-    "invitation_sent": "Invitación Enviada",
-    "resend_invitation": "Reenviar Invitación",
-    "learn_about_roles": "Conoce los roles de usuario",
-    "roles_info": "<strong>Super Admin</strong> — Acceso completo a todas las funciones, incluida la gestión de usuarios, creación de encuestas y configuración del sistema.<br/><br/><strong>Admin de Encuestas</strong> — Puede crear y gestionar encuestas, acceder al diseño, configuración, respuestas y análisis.<br/><br/><strong>Analista</strong> — Puede ver las respuestas y análisis de encuestas, y previsualizar encuestas.<br/><br/><strong>Encuestador</strong> — Puede recopilar respuestas de encuestas a través de la aplicación móvil, y previsualizar encuestas."
+    "invited": "Invitado",
+    "resend": "Reenviar invitación",
+    "resend_to": "Reenviar invitación a {{name}}",
+    "resent": "Invitación reenviada a {{email}}.",
+    "edit": "Editar",
+    "edit_own": "Editar tu perfil",
+    "edit_named": "Editar a {{name}}",
+    "remove_user": "Eliminar usuario",
+    "remove_named": "Eliminar a {{name}}",
+    "no_match": "Ningún usuario coincide con «{{query}}»",
+    "no_role_match": "No hay usuarios con este rol",
+    "no_match_hint": "Prueba con otro nombre o correo, o muestra todos los roles.",
+    "clear_filters": "Borrar búsqueda y filtros",
+    "edit_user": "Editar usuario",
+    "add_intro": "Recibirá un correo con un enlace para crear una contraseña y unirse a este espacio de trabajo.",
+    "edit_intro": "Actualiza su nombre y su rol. El nuevo rol se aplica la próxima vez que inicie sesión o se actualice su sesión.",
+    "enter_first_name": "Introduce un nombre.",
+    "enter_last_name": "Introduce un apellido.",
+    "enter_email": "Introduce un correo electrónico.",
+    "email_locked": "Solo esa persona puede cambiar su correo, desde su propio perfil.",
+    "email_locked_invited": "Para invitar a otra dirección, cancela esta invitación y vuelve a añadir al usuario.",
+    "roles_hint": "Analista y Encuestador se pueden combinar.",
+    "role_description": {
+      "survey_admin": "Crear y gestionar encuestas, y ver su configuración, respuestas y análisis.",
+      "super_admin": "Todo lo que puede hacer un administrador de encuesta, además de añadir, editar y eliminar usuarios.",
+      "analyst": "Ver respuestas y análisis, y previsualizar encuestas.",
+      "surveyor": "Recopilar respuestas en la aplicación móvil y previsualizar encuestas."
+    },
+    "save": "Guardar cambios",
+    "added": "Se añadió a {{name}}. Se envió una invitación a {{email}}.",
+    "saved": "Se guardaron los cambios de {{name}}.",
+    "remove_title": "¿Eliminar a {{name}}?",
+    "remove_text": "Perderá el acceso a este espacio de trabajo. Las encuestas y los resultados que creó se conservan.",
+    "remove_invited_text": "Su enlace de invitación dejará de funcionar. Puedes volver a invitarle más adelante.",
+    "cancel_invite": "Cancelar invitación",
+    "invite_cancelled": "Invitación de {{name}} cancelada.",
+    "removed": "Se eliminó a {{name}} del espacio de trabajo."
   },
   "launch": {
     "publish_text": "No olvides publicar tu encuesta para aplicar los cambios que has realizado.",
@@ -667,13 +734,8 @@
   },
   "email": {
     "check": "Revisa tu Correo Electrónico",
-    "confirmation_code1": "Hemos enviado un código de confirmación de 6 dígitos por correo a",
-    "confirmation_code2": ", por favor ingresa el código en el cuadro de abajo para verificar tu correo electrónico.",
-    "verify": "Verificar",
     "dont_have_code": "¿No tienes un código?",
     "resend_code": "Reenviar código",
-    "code_required": "El código es requerido",
-    "code_characters": "El código debe tener al menos 6 números",
     "email_changed": "¡Tu correo electrónico ha sido actualizado exitosamente!"
   },
   "tooltips": {
@@ -698,12 +760,10 @@
     "format_excel": "Excel"
   },
   "aria": {
-    "users_table": "Tabla de usuarios",
     "answers_table": "Tabla de respuestas",
     "preview_mode_tabs": "Pestañas de modo de vista previa"
   },
   "alt": {
-    "email_inbox": "Bandeja de entrada de correo",
     "reset_password": "Restablecer contraseña"
   },
   "preview_page": {

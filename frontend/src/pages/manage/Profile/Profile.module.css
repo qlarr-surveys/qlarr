@@ -1,15 +1,261 @@
-.mainContainer {
-  height: calc(100vh - 64px);
-  /* dvh tracks the visible viewport on mobile, so the page itself never scrolls. */
-  height: calc(100dvh - 64px);
-  overflow: auto;
+/* ====== Cards ====== */
+
+.card {
+  padding: 24px;
+  border: 1px solid #dce0ee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.card + .card {
+  margin-top: 16px;
+}
+
+.cardTitle {
+  margin: 0;
+  font: 600 17px/24px Rubik, sans-serif;
+  color: #1b2150;
+}
+
+.cardNote {
+  margin: 2px 0 0;
+  font: 400 13.5px/19px Rubik, sans-serif;
+  color: #4c5474;
+}
+
+/* ====== Personal details ====== */
+
+.personalHead {
   display: flex;
-  justify-content: center;
-  align-items: start;
-  width: 100vw;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
-.content {
-  margin-top: 30px;
+.personalHeadText {
+  min-width: 0;
 }
 
+.names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.formError {
+  margin: 12px 0 0;
+  font: 400 13px/18px Rubik, sans-serif;
+  color: #b3261e;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #eceef6;
+}
+
+/* Takes the free space even when empty, which keeps the buttons at the end. */
+.unsaved {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 400 13px Rubik, sans-serif;
+  color: #7a4800;
+  white-space: nowrap;
+}
+
+.unsavedDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d38b00;
+}
+
+/* ====== Sign-in and security ====== */
+
+.securityRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-top: 16px;
+}
+
+.securityRow + .securityRow {
+  margin-top: 16px;
+  border-top: 1px solid #eceef6;
+}
+
+.rowIcon {
+  flex: none;
+  color: #4c5474;
+}
+
+.rowText {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.rowLabel {
+  margin: 0;
+  font: 500 14px/19px Rubik, sans-serif;
+  color: #1b2150;
+}
+
+.rowValue,
+.rowDots {
+  margin: 2px 0 0;
+  font: 400 14px/19px Rubik, sans-serif;
+  color: #2c3358;
+  overflow-wrap: anywhere;
+}
+
+.rowDots {
+  letter-spacing: 0.15em;
+}
+
+.rowNote {
+  margin: 2px 0 0;
+  font: 400 12.5px/17px Rubik, sans-serif;
+  color: #4c5474;
+}
+
+/* An email change that waits for its code. */
+.pending {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border: 1px solid #d6daf8;
+  border-radius: 8px;
+  background: #f3f4ff;
+  font: 400 13.5px/19px Rubik, sans-serif;
+  color: #1b2150;
+}
+
+.pendingIcon {
+  flex: none;
+  margin-top: 2px;
+  color: #3a46d8;
+}
+
+.pendingText {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.pendingText strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pendingBtn,
+.linkBtn {
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  font: 600 13.5px/19px Rubik, sans-serif;
+  color: #2b34a8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.pendingBtn:focus-visible,
+.linkBtn:focus-visible {
+  outline: 2px solid #3a46d8;
+  outline-offset: 2px;
+}
+
+.linkBtn:disabled {
+  color: #4c5474;
+  cursor: default;
+}
+
+/* ====== Dialog forms ====== */
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.resend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  font: 400 13.5px/19px Rubik, sans-serif;
+  color: #4c5474;
+}
+
+
+/* ====== Password ====== */
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 400 13px/18px Rubik, sans-serif;
+  color: #4c5474;
+}
+
+.rule svg {
+  flex: none;
+  color: #8a90ad;
+}
+
+.ruleMet {
+  color: #1b2150;
+}
+
+.ruleMet svg {
+  color: #1f7a4d;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.showPasswords {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font: 400 14px Rubik, sans-serif;
+  color: #1b2150;
+  cursor: pointer;
+}
+
+.showPasswords input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #1b2559;
+  cursor: pointer;
+}
