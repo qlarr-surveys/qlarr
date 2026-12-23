@@ -18,8 +18,7 @@ function make() {
     surveyExists: jest.fn(),
     getData: jest.fn(),
     getHierarchicalData: jest.fn(),
-    findFilename: jest.fn(),
-    replace: jest.fn().mockResolvedValue(undefined),
+    insert: jest.fn().mockResolvedValue(undefined),
     search: jest.fn(),
   };
   const designs = { getProcessedSurvey: jest.fn() };
@@ -115,7 +114,6 @@ describe('AutoCompleteService', () => {
     const open = (autoComplete: any, designs: any) => {
       designs.getProcessedSurvey.mockResolvedValue(processed('ACTIVE'));
       autoComplete.getHierarchicalData.mockResolvedValue([]);
-      autoComplete.findFilename.mockResolvedValue(null);
     };
 
     it('rejects an empty file before touching the survey', async () => {
@@ -164,8 +162,8 @@ describe('AutoCompleteService', () => {
         { en: ['Germany', 'Bavaria', 'Munich'] },
       ]);
 
-      // Row swapped with the same serialized payload + the saved filename.
-      expect(autoComplete.replace).toHaveBeenCalledWith(
+      // Row stored with the same serialized payload + the saved filename.
+      expect(autoComplete.insert).toHaveBeenCalledWith(
         SURVEY,
         COMPONENT,
         JSON.stringify([{ en: ['Germany', 'Bavaria', 'Munich'] }]),
@@ -186,7 +184,6 @@ describe('AutoCompleteService', () => {
     it('replaces the stored data instead of merging into it', async () => {
       const { service, autoComplete, designs } = make();
       designs.getProcessedSurvey.mockResolvedValue(processed('ACTIVE'));
-      autoComplete.findFilename.mockResolvedValue(null);
       autoComplete.getHierarchicalData.mockResolvedValue([
         { en: ['Germany', 'Bavaria', 'Munich'] },
         { en: ['France', 'IDF', 'Paris'] },
@@ -202,7 +199,7 @@ describe('AutoCompleteService', () => {
         ),
       );
 
-      const stored = JSON.parse(autoComplete.replace.mock.calls[0][2]);
+      const stored = JSON.parse(autoComplete.insert.mock.calls[0][2]);
       expect(stored).toEqual([
         {
           en: ['Germany', 'Bavaria', 'Munich'],
@@ -232,29 +229,10 @@ describe('AutoCompleteService', () => {
         ),
       );
 
-      expect(JSON.parse(autoComplete.replace.mock.calls[0][2])).toEqual([
+      expect(JSON.parse(autoComplete.insert.mock.calls[0][2])).toEqual([
         { en: ['Germany', 'Bavaria', 'Munich'] },
       ]);
       expect(info).toMatchObject({ languages: ['en'], imported: ['en'] });
-    });
-
-    it('deletes the previous stored file after a successful swap', async () => {
-      const { service, autoComplete, designs, files } = make();
-      open(autoComplete, designs);
-      autoComplete.findFilename.mockResolvedValue('old-file.json');
-
-      await service.uploadHierarchical(
-        SURVEY,
-        COMPONENT,
-        3,
-        file('L1 (en),L2 (en),L3 (en)\nGermany,Bavaria,Munich'),
-      );
-
-      expect(files.delete).toHaveBeenCalledWith(
-        SURVEY,
-        SurveyFolder.Resources,
-        'old-file.json',
-      );
     });
 
     it('surfaces malformed CSV (wrong column count) from the parser', async () => {
@@ -268,7 +246,7 @@ describe('AutoCompleteService', () => {
           file('L1 (en),L2 (en),L3 (en)\nA,B'),
         ),
       ).rejects.toThrow(HierarchicalAutoCompleteMalformedInputException);
-      expect(autoComplete.replace).not.toHaveBeenCalled();
+      expect(autoComplete.insert).not.toHaveBeenCalled();
     });
   });
 });

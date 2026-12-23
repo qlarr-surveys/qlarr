@@ -33,8 +33,12 @@ function HierarchicalAutoCompleteDesign({ code, t, designMode, langInfo }) {
   // Languages the most recent upload imported — shown so it's always clear
   // which languages the new data carries.
   const [imported, setImported] = useState(null);
+  const [replacedLive, setReplacedLive] = useState(false);
 
   const state = useSelector((s) => s.designState[code]);
+  const surveyLive = useSelector(
+    (s) => s.designState.versionDto?.status === "active"
+  );
   const languagesList = useSelector(
     (s) => s.designState.langInfo.languagesList || []
   );
@@ -70,14 +74,17 @@ function HierarchicalAutoCompleteDesign({ code, t, designMode, langInfo }) {
     const file = e.target.files[0];
     e.target.value = "";
     if (!file) return;
+    const replacing = Boolean(meta);
     setUploading(true);
     setError(null);
     setImported(null);
+    setReplacedLive(false);
     designService
       .uploadHierarchicalResource(file, code, levelCount)
       .then((response) => {
         setUploading(false);
         setImported(response.imported || []);
+        setReplacedLive(replacing && surveyLive);
         dispatch(
           changeResources({
             code,
@@ -183,6 +190,16 @@ function HierarchicalAutoCompleteDesign({ code, t, designMode, langInfo }) {
             {t("hierarchical_imported", "Imported: {{langs}}", {
               langs: imported.join(", "),
             })}
+          </Alert>
+        )}
+
+        {replacedLive && (
+          <Alert
+            severity="info"
+            sx={{ mb: 1 }}
+            onClose={() => setReplacedLive(false)}
+          >
+            {tManage("launch.publish_tooltip")}
           </Alert>
         )}
 

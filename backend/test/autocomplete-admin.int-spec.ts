@@ -82,7 +82,7 @@ describe('Autocomplete admin endpoints', () => {
       expect(get.body).toEqual(['apple', 'apricot', 'banana']);
     });
 
-    it('replaces an existing file for the same component (upsert + old file deleted)', async () => {
+    it('replaces the editor data but keeps the old list readable by its filename', async () => {
       const first = await attach(
         server(),
         `/autocomplete/${S_OPEN}/Q2`,
@@ -95,23 +95,17 @@ describe('Autocomplete admin endpoints', () => {
         ['new1', 'new2'],
       ).expect(201);
 
-      // The previous stored file was cleaned up.
-      expect(fileHelper.delete).toHaveBeenCalledWith(
-        S_OPEN,
-        expect.objectContaining({ isResources: true }),
-        first.body.name,
-      );
+      expect(fileHelper.delete).not.toHaveBeenCalled();
       const get = await request(server())
         .get(`/autocomplete/${S_OPEN}/Q2`)
         .set('Authorization', SUPER)
         .expect(200);
       expect(get.body).toEqual(['new1', 'new2']);
-      // Still a single row for the component (unique on survey_id + component_id).
-      const [{ count }] = await root.query(
-        `SELECT COUNT(*) AS count FROM auto_complete WHERE survey_id = $1 AND component_id = 'Q2'`,
-        [S_OPEN],
-      );
-      expect(Number(count)).toBe(1);
+
+      const oldSearch = await request(server())
+        .get(`/survey/${S_OPEN}/autocomplete/${first.body.name}?q=`)
+        .expect(200);
+      expect(oldSearch.body).toEqual(['old']);
     });
 
     it('400 for a malformed file (not an array / empty / non-string element)', async () => {
