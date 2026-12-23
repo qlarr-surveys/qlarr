@@ -373,6 +373,7 @@ export class DesignService {
       await this.surveys().save(survey);
     }
 
+    const publishStartedAt = await this.autoComplete.clock();
     const newJson = await this.files.getText(
       surveyId,
       SurveyFolder.Design,
@@ -463,8 +464,15 @@ export class DesignService {
 
     const resources = this.engine.resources(newOutput);
     if (survey.image) resources.push(survey.image);
-    await this.autoComplete.pruneReplaced(surveyId, resources);
-    await this.cleanUnusedResources(surveyId, new Set(resources));
+    const autoCompleteFiles = await this.autoComplete.pruneUnpublished(
+      surveyId,
+      resources,
+      publishStartedAt,
+    );
+    await this.cleanUnusedResources(
+      surveyId,
+      new Set([...resources, ...autoCompleteFiles]),
+    );
 
     return this.toVersionDto(saved, survey.status);
   }

@@ -228,10 +228,15 @@ describe('Survey design (get + set)', () => {
       expect(s.status).toBe('ACTIVE');
     });
 
-    it('prunes replaced autocomplete rows the published design no longer uses', async () => {
+    it('prunes autocomplete rows and files the published design does not use', async () => {
       const output = JSON.parse(DESIGN_JSON);
       output.survey.resources = { hierarchicalAutoComplete: 'kept' };
       files.getText.mockResolvedValueOnce(JSON.stringify(output));
+      files.listSurveyResources.mockResolvedValueOnce(
+        ['stale', 'kept', 'discarded', 'deleted', 'uploading'].map((name) => ({
+          name,
+        })),
+      );
       const addRow = (component: string, filename: string, at: string) =>
         root.query(
           `INSERT INTO auto_complete (survey_id, component_id, data, filename, uploaded_at)
@@ -240,8 +245,9 @@ describe('Survey design (get + set)', () => {
         );
       await addRow('Q1', 'stale', '2024-01-01 00:00:00');
       await addRow('Q1', 'kept', '2024-01-02 00:00:00');
-      await addRow('Q1', 'newest', '2024-01-03 00:00:00');
-      await addRow('Q2', 'only', '2024-01-01 00:00:00');
+      await addRow('Q1', 'discarded', '2024-01-03 00:00:00');
+      await addRow('Q2', 'deleted', '2024-01-01 00:00:00');
+      await addRow('Q1', 'uploading', '2999-01-01 00:00:00');
 
       await request(server())
         .post(`/survey/${SURVEY_AC}/design/publish?version=1&sub_version=1`)
@@ -252,7 +258,9 @@ describe('Survey design (get + set)', () => {
         `SELECT filename FROM auto_complete WHERE survey_id = $1 ORDER BY filename`,
         [SURVEY_AC],
       );
-      expect(rows.map((r) => r.filename)).toEqual(['kept', 'newest', 'only']);
+      expect(rows.map((r) => r.filename)).toEqual(['kept', 'uploading']);
+      const deleted = files.delete.mock.calls.map(([, , name]) => name).sort();
+      expect(deleted).toEqual(['deleted', 'discarded', 'stale']);
     });
 
     it('400 when publishing a stale version', () =>

@@ -41,6 +41,7 @@ function AutoCompleteQuestion({ code, t, onMainLang }) {
   const [error, setError] = useState(null);
   const [dialogError, setDialogError] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [replacedLive, setReplacedLive] = useState(false);
 
   const state = useSelector((state) => {
     return state.designState[code];
@@ -48,8 +49,13 @@ function AutoCompleteQuestion({ code, t, onMainLang }) {
   const lang = useSelector((state) => {
     return state.designState.langInfo.lang;
   });
+  const surveyLive = useSelector(
+    (s) => s.designState.versionDto?.status === "active"
+  );
 
   const uploadFile = (file, onSuccess, useDialogError = false) => {
+    const replacing = Boolean(state.autoComplete);
+    setReplacedLive(false);
     if (!useDialogError) {
       setUploading(true);
       setError(null);
@@ -60,6 +66,7 @@ function AutoCompleteQuestion({ code, t, onMainLang }) {
       .uploadAutoCompleteResource(file, code)
       .then((response) => {
         setUploading(false);
+        setReplacedLive(replacing && surveyLive);
         dispatch(
           changeResources({ code, key: "autoComplete", value: response.name })
         );
@@ -142,6 +149,16 @@ function AutoCompleteQuestion({ code, t, onMainLang }) {
             )}
           </p>
         </>
+      )}
+
+      {replacedLive && (
+        <Alert
+          severity="info"
+          sx={{ mb: 1 }}
+          onClose={() => setReplacedLive(false)}
+        >
+          {tManage("launch.publish_tooltip")}
+        </Alert>
       )}
 
       {error && (

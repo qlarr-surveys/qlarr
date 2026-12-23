@@ -124,18 +124,29 @@ export class AutoCompleteRepository {
     );
   }
 
-  async pruneReplaced(surveyId: string, keep: string[]): Promise<void> {
-    await this.db.manager.query(
-      `DELETE FROM auto_complete ac
-        WHERE ac.survey_id = $1
-          AND NOT (ac.filename = ANY($2::text[]))
-          AND EXISTS (
-            SELECT 1 FROM auto_complete newer
-             WHERE newer.survey_id = ac.survey_id
-               AND newer.component_id = ac.component_id
-               AND newer.uploaded_at > ac.uploaded_at
-          )`,
-      [surveyId, keep],
+  async clock(): Promise<string> {
+    const [row]: Array<{ now: string }> = await this.db.manager.query(
+      `SELECT clock_timestamp()::timestamp::text AS now`,
     );
+    return row.now;
+  }
+
+  async pruneUnpublished(
+    surveyId: string,
+    keep: string[],
+    uploadedBefore: string,
+  ): Promise<string[]> {
+    await this.db.manager.query(
+      `DELETE FROM auto_complete
+        WHERE survey_id = $1
+          AND NOT (filename = ANY($2::text[]))
+          AND uploaded_at < $3::timestamp`,
+      [surveyId, keep, uploadedBefore],
+    );
+    const rows: Array<{ filename: string }> = await this.db.manager.query(
+      `SELECT filename FROM auto_complete WHERE survey_id = $1`,
+      [surveyId],
+    );
+    return rows.map((r) => r.filename);
   }
 }
