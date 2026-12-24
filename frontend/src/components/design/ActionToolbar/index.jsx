@@ -322,36 +322,36 @@ function ActionToolbar({ code, isGroup, parentCode, showActions }) {
         </CustomTooltip>
       )}
       {(isGroup || showActions) && type !== "end" && (
-        <>
-          <CustomTooltip title={t("delete")} showIcon={false}>
-            <IconButton
-              className={styles.statusIcon}
-              onClick={(e) => {
-                e.stopPropagation();
-                setDeleteModalOpen(true);
-              }}
-            >
-              <Trash2 size={20} strokeWidth={ICON_STROKE} />
-            </IconButton>
-          </CustomTooltip>
-          <ConfirmActionModal
-            open={deleteModalOpen}
-            title={released ? t("released_warning_title") : t("delete")}
-            description={
-              released
-                ? t(isGroup ? "released_delete_page" : "released_delete_question")
-                : t(isGroup ? "delete_page" : "delete_question")
-            }
-            cancelLabel={t("cancel")}
-            confirmLabel={t("delete")}
-            {...ack}
-            onClose={() => setDeleteModalOpen(false)}
-            onConfirm={() => {
-              setDeleteModalOpen(false);
-              onDelete();
+        <CustomTooltip title={t("delete")} showIcon={false}>
+          <IconButton
+            className={styles.statusIcon}
+            onClick={(e) => {
+              e.stopPropagation();
+              setDeleteModalOpen(true);
             }}
-          />
-        </>
+          >
+            <Trash2 size={20} strokeWidth={ICON_STROKE} />
+          </IconButton>
+        </CustomTooltip>
+      )}
+      {type !== "end" && (
+        <ConfirmActionModal
+          open={deleteModalOpen}
+          title={released ? t("released_warning_title") : t("delete")}
+          description={
+            released
+              ? t(isGroup ? "released_delete_page" : "released_delete_question")
+              : t(isGroup ? "delete_page" : "delete_question")
+          }
+          cancelLabel={t("cancel")}
+          confirmLabel={t("delete")}
+          {...ack}
+          onClose={() => setDeleteModalOpen(false)}
+          onConfirm={() => {
+            setDeleteModalOpen(false);
+            onDelete();
+          }}
+        />
       )}
     </div>
   );
