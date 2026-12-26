@@ -103,7 +103,7 @@ export function designChanges(state, latest) {
 // and a backend caller can `let s = core.buildDesignState({}, payload)`.
 export function buildDesignState(state, payload) {
   const response = payload;
-  let newState = response.designerInput.state;
+  let newState = structuredClone(response.designerInput.state);
 
   if (!newState.Survey.theme) {
     newState.Survey.theme = defaultSurveyTheme;
