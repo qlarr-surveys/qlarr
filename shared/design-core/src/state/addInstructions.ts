@@ -809,7 +809,7 @@ const validationEquation = (qualifiedCode, component, key, validation) => {
       instructionText = `(new RegExp("${validation.pattern}").test(${qualifiedCode}.value))`;
       return booleanActiveInstruction(key, instructionText);
     case "validation_pattern_email":
-      instructionText = `/^\\w+@[a-zA-Z_]+?\\.[a-zA-Z]{2,3}$/.test(${qualifiedCode}.value)`;
+      instructionText = `QlarrScripts.isVoid(${qualifiedCode}.value) || /^\\w+@[a-zA-Z_]+?\\.[a-zA-Z]{2,3}$/.test(${qualifiedCode}.value)`;
       return booleanActiveInstruction(key, instructionText);
     case "validation_max_word_count":
       instructionText = `QlarrScripts.wordCount(${qualifiedCode}.value) <= ${
