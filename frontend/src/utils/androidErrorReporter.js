@@ -9,7 +9,7 @@ function send(kind, message, stack, componentStack) {
   } catch (_) {}
 }
 
-export function installAndroidErrorReporter() {
+export function reportUncaughtErrorsToAndroid() {
   window.addEventListener("error", (e) => {
     send("js_error", e.message, e.error?.stack);
   });

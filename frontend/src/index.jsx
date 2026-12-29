@@ -6,7 +6,7 @@ import { BrowserRouter as Router } from "react-router-dom";
 import * as serviceWorker from "./serviceWorker";
 import App from "./App";
 import AndroidErrorBoundary from "./components/AndroidErrorBoundary";
-import { installAndroidErrorReporter } from "./utils/androidErrorReporter";
+import { reportUncaughtErrorsToAndroid } from "./utils/androidErrorReporter";
 import { isAndroid } from "./utils/common";
 
 import "./index.css";
@@ -29,7 +29,7 @@ window.addEventListener("vite:preloadError", (event) => {
   window.location.reload();
 });
 
-if (isAndroid) installAndroidErrorReporter();
+if (isAndroid) reportUncaughtErrorsToAndroid();
 
 const container = document.getElementById("root");
 const root = createRoot(container);
