@@ -1,16 +1,10 @@
-# Local dev infrastructure for the Qlarr monorepo.
-# Copied from backend-enterprise/docker-compose.yml — INFRA services only.
-# The app services (Node backend, ai/, react) are intentionally omitted for
-# now: the original committed live AWS/JWT/Mailgun secrets, and this repo is
-# public. They'll be added with env-based config (a .env, not hardcoded keys)
-# as the backend is containerized.
+# Dev infrastructure for running the backend from source (`npm run start:dev`):
+# Postgres, pgAdmin and Mailhog. Matches the defaults in .env.example.
 #
-#   docker compose up -d postgres-cloud     # just the DB
-#   docker compose up -d                    # DB + pgAdmin + MailHog + MinIO
+#   docker compose -f docker-compose.dev.yml up -d postgres-cloud   # just the DB
+#   docker compose -f docker-compose.dev.yml up -d                  # DB + pgAdmin + Mailhog
 #
-# MinIO (S3-compatible store for survey files): API on :9000, console on :9001
-# (login minioadmin/minioadmin). The `minio-createbucket` init container makes
-# the `qlarr-surveys` bucket on startup, matching backend/.env.
+# pgAdmin http://localhost:5050, Mailhog UI http://localhost:8025.
 
 networks:
   docker-local_net:

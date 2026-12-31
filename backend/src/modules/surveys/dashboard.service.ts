@@ -17,7 +17,7 @@ import {
 const DEFAULT_PER_PAGE = 5;
 
 /**
- * Port of SurveyDashboardService. The survey/version/response joins live in
+ * The survey/version/response joins live in
  * DashboardRepository; this service parses the filter/sort/paging inputs and
  * maps the raw rows into DTOs.
  */

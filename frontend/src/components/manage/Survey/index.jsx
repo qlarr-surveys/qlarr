@@ -23,7 +23,6 @@ import { useNavigate } from "react-router-dom";
 import { EditableSurveyTitle } from "./EditableSurveyTitle";
 import { EditableSurveyDescription } from "./EditableSurveyDescription";
 import CustomTooltip from "~/components/common/Tooltip/Tooltip";
-import { setDesignModeToDesign } from "~/state/design/designState";
 import { SurveyCover } from "./SurveyCover";
 
 import { STATUS } from "./status";
@@ -231,7 +230,6 @@ const Survey = ({
   };
 
   const openResponses = () => {
-    dispatch(setDesignModeToDesign());
     navigate(`/responses/${survey.id}`);
   };
 
@@ -336,10 +334,7 @@ const Survey = ({
                     secondary buttons beside it. */}
                 <ActionButton
                   variant="Primary"
-                  onClick={() => {
-                    dispatch(setDesignModeToDesign());
-                    navigate(`/design-survey/${survey.id}`);
-                  }}
+                  onClick={() => navigate(`/design-survey/${survey.id}`)}
                 >
                   {t("edit_survey.title")}
                 </ActionButton>
@@ -395,10 +390,7 @@ const Survey = ({
                 )}
                 <ActionButton
                   variant="Primary"
-                  onClick={() => {
-                    dispatch(setDesignModeToDesign());
-                    window.open(`/preview/${survey.id}`, "_blank");
-                  }}
+                  onClick={() => window.open(`/preview/${survey.id}`, "_blank")}
                 >
                   <Eye {...ICON_ACTION} />
                   {t("preview")}

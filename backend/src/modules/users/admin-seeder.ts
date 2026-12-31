@@ -11,7 +11,6 @@ import { rolesToDb } from './user-roles';
 /**
  * Seeds the initial admin (`admin@admin.admin`, SUPER_ADMIN) on startup when the
  * users table is empty — the open-source replacement for self-service signup.
- * Port of the Kotlin `UserService.createFirstUser` / `DataInitializer`.
  *
  * Always runs (there is no way in, otherwise); the password comes from
  * `SEED_ADMIN_PASSWORD` (default "admin"). No-op once any user exists.

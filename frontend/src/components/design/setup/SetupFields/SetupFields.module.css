@@ -1,5 +1,4 @@
-/* The rows of the settings panel, drawn to docs/design/editor-phase-3.3.html
-   (its question settings). A row is a line: the ⓘ, the setting's name, and
+/* The rows of the settings panel (its question settings). A row is a line: the ⓘ, the setting's name, and
    whatever ends the line; a field adds its control under that line. */
 
 /* ====== Line ====== */

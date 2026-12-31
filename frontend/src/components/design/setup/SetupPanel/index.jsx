@@ -53,8 +53,7 @@ const BASIC_RULES = [
 ];
 
 /**
- * The settings of whatever is selected on the canvas, drawn to
- * docs/design/editor-phase-3.3.html: a header naming the selection, the
+ * The settings of whatever is selected on the canvas: a header naming the selection, the
  * general settings, and the advanced settings behind their button, in tabs.
  *
  * Which settings exist is still design-core's `setupOptions`; this decides

@@ -2,8 +2,7 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 
 /**
  * User/auth domain exceptions. Each renders the `{ message, error }` body
- * (error = class name) at the documented status. See survey.exceptions.ts for
- * the same bridge pattern (until the shared global filter, plan §8, lands).
+ * (error = class name) at the documented status, like survey.exceptions.ts.
  */
 class UserException extends HttpException {
   constructor(message: string, error: string, status: HttpStatus) {

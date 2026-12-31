@@ -1,6 +1,7 @@
 {
   "name": "qlarr",
   "version": "0.1.0",
+  "license": "AGPL-3.0-only",
   "private": true,
   "description": "Repo-root task runner for the two independent apps (frontend/, backend/). NOT an npm workspace root — each app installs and builds from its own folder. The root's only dependency is concurrently, used to run both apps together.",
   "scripts": {

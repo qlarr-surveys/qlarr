@@ -6,8 +6,7 @@ import request from 'supertest';
 import { AuthModule } from '../src/auth/auth.module';
 import jwtConfig from '../src/config/jwt.config';
 
-// Local-profile secret from backend-enterprise application.yaml. BASE64 —
-// decoded to the HS256 HMAC key, exactly as the legacy JwtService did.
+// BASE64 — decoded to the HS256 HMAC key, as in production.
 const SECRET = 'lGYGGQSGHvq1lIw6Y3Ipy06H8SpSgHcARdPztZAS7Ug=';
 
 // Root module for the test: config + auth only, no DB. This is what lets the
@@ -20,12 +19,12 @@ const SECRET = 'lGYGGQSGHvq1lIw6Y3Ipy06H8SpSgHcARdPztZAS7Ug=';
 })
 class TestAppModule {}
 
-describe('JWT auth — Kotlin token compatibility', () => {
+describe('JWT auth', () => {
   let app: INestApplication;
   const key = Buffer.from(SECRET, 'base64');
 
-  // A token shaped exactly like the legacy backend mints.
-  const kotlinToken = jwt.sign(
+  // A token shaped exactly like the login flow mints.
+  const token = jwt.sign(
     {
       user_id: 'user-123',
       authorities: ['super_admin'],
@@ -49,10 +48,10 @@ describe('JWT auth — Kotlin token compatibility', () => {
     await app.close();
   });
 
-  it('accepts a Kotlin-shaped token and decodes its claims into the principal', async () => {
+  it('accepts a token and decodes its claims into the principal', async () => {
     const res = await request(app.getHttpServer())
       .get('/auth/me')
-      .set('Authorization', `Bearer ${kotlinToken}`)
+      .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
     expect(res.body).toEqual({
@@ -69,7 +68,7 @@ describe('JWT auth — Kotlin token compatibility', () => {
   it('rejects a tampered token (401)', () =>
     request(app.getHttpServer())
       .get('/auth/me')
-      .set('Authorization', `Bearer ${kotlinToken}corrupt`)
+      .set('Authorization', `Bearer ${token}corrupt`)
       .expect(401));
 
   it('rejects a token signed with a different secret (401)', () => {

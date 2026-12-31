@@ -6,11 +6,12 @@
 .DS_Store
 .claude/
 .idea/
+.vscode/
 
 # stray installs (belt-and-suspenders; apps own their own node_modules)
 node_modules
 
-# never commit real env files (backend force-tracks its own committed .env)
+# never commit real env files (copy .env.example instead)
 .env
 .env.local
 .env.*.local

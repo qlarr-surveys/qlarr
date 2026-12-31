@@ -7,8 +7,7 @@ import styles from "./SettingsFields.module.css";
 
 /**
  * The building blocks of the Settings workspace's cards: a row per setting,
- * its label with an optional ⓘ, and the switch, select, input and buttons
- * drawn to docs/design/editor-phase-3.3.html.
+ * its label with an optional ⓘ, and the switch, select, input and buttons.
  *
  * The class names are exported too, for controls a section has to build
  * itself (an input with its own validation, a button row).

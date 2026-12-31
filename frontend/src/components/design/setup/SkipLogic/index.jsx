@@ -33,8 +33,7 @@ const cx = (...names) => names.filter(Boolean).join(" ");
 const PREFILL_TYPES = ["scq", "image_scq", "icon_scq"];
 
 /**
- * Skip logic, drawn to docs/design/editor-phase-3.3.html (Logic tab): a
- * switch, Add skip rule, and a card per rule: its condition, "then", where it
+ * Skip logic (Logic tab): a switch, Add skip rule, and a card per rule: its condition, "then", where it
  * skips to, and what happens on arrival.
  *
  * Rules have no stored on/off of their own, so the switch is on while there
@@ -223,7 +222,7 @@ function useRuleKeys(count) {
 }
 
 /**
- * The "Skip to" list in groups, as the prototype draws it: the rest of this
+ * The "Skip to" list in groups: the rest of this
  * page, then each later page (its start, then its questions), and the end
  * page as "Finish → End survey".
  */

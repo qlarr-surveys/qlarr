@@ -1,5 +1,4 @@
-/* Skip logic, drawn to docs/design/editor-phase-3.3.html (Logic tab): what
-   its switch opens, and a card per rule. */
+/* Skip logic (Logic tab): what its switch opens, and a card per rule. */
 
 .body {
   display: flex;

@@ -38,8 +38,8 @@ export const SelectInput = React.memo(function SelectInput({ field, value, onCha
               </div>
             );
           }}
-          // A condition's answers, drawn like its other values
-          // (docs/design/editor-phase-3.3.html): a white box, 44px tall
+          // A condition's answers, drawn like its other values: a white
+          // box, 44px tall
           sx={{
             minHeight: 44,
             height: 'auto',

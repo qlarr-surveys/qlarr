@@ -249,6 +249,19 @@ export class ResponseRepository {
     );
   }
 
+  async clearFileValue(responseId: string, questionId: string): Promise<boolean> {
+    const rows = returnedRows(
+      await this.db.manager.query(
+        `UPDATE responses
+           SET "values" = "values" - $2
+         WHERE id = $1 AND submit_date IS NULL
+         RETURNING id`,
+        [responseId, `${questionId}.value`],
+      ),
+    );
+    return rows.length > 0;
+  }
+
   /** The stored-file descriptor a question holds, plus the response index. */
   async findFileValue(
     responseId: string,

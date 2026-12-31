@@ -633,6 +633,7 @@
   "repeat_source_placeholder": "Elige una pregunta de origen",
   "repeat_count": "Número de repeticiones",
   "repeat_no_source": "Esto no tiene efecto porque no se ha seleccionado ninguna pregunta de origen.",
+  "repeat_removes_show_when": "Hacer esto repetible elimina su regla «Mostrar cuando», porque un elemento repetible se muestra según su fuente de repetición.",
   "repeat_max": "Máximo de repeticiones",
   "repeat_include_other": "Incluir 'Otro'",
   "repeat_summary_constant": "Se repite {{count}} veces.",

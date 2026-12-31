@@ -27,8 +27,7 @@ import {
 } from "lucide-react";
 import { getContrastRatio } from "@mui/material";
 
-// Taken from the phase-3.3 editor design, type by type; see ICON_REFERENCE.
-// Several glyphs repeat there (icon_scq/icon_mcq, the three image types,
+// Several glyphs repeat (icon_scq/icon_mcq, the three image types,
 // video_display/video_capture, multiple_text/barcode, date/date_time,
 // ranking/image_ranking) — that is the design, not an oversight here.
 const QUESTION_ICONS = {

@@ -2,7 +2,7 @@ name: build & push to public ecr
 
 on:
   push:
-    branches: [main, "feat_auto-https-docker"]
+    branches: [main]
   workflow_dispatch: {}
 
 env:
@@ -24,7 +24,7 @@ jobs:
       - uses: ./.github/actions/setup-docker-and-ecr-login
         id: docker-setup
         with:
-          role-to-assume: arn:aws:iam::148174262075:role/terraform
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
 
       - name: populate ecr image env vars
         id: populate-env
@@ -98,7 +98,7 @@ jobs:
 
       - uses: ./.github/actions/setup-docker-and-ecr-login
         with:
-          role-to-assume: arn:aws:iam::148174262075:role/terraform
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
 
       - name: create manifest list and push
         working-directory: ${{ runner.temp }}/digests

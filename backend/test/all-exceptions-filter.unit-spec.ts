@@ -69,7 +69,7 @@ describe('AllExceptionsFilter', () => {
 
   it('reports an over-cap upload (multer PayloadTooLarge) as MaxUploadSizeExceededException', () => {
     // Nest maps multer's LIMIT_FILE_SIZE to PayloadTooLargeException; the filter
-    // renames it to the identifier the legacy Spring fallback emitted, keeping 413.
+    // renames it to the identifier clients expect, keeping 413.
     const res = run(new PayloadTooLargeException('File too large'));
     expect(res.statusCode).toBe(413);
     expect(res.body).toEqual({

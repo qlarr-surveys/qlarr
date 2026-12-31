@@ -23,7 +23,7 @@ export {
  *
  * Each list leads with the survey default, so an untouched survey shows a
  * selected preset rather than falling through to "Custom". The remaining
- * values come from the phase-3.3 design; anything outside a list is still
+ * values come from the design; anything outside a list is still
  * reachable — colors through the custom picker, sizes through "More sizes".
  */
 

@@ -1,5 +1,4 @@
-/* The controls of the Settings workspace's cards, drawn to
-   docs/design/editor-phase-3.3.html (its "Configure" workspace). Every section
+/* The controls of the Settings workspace's cards. Every section
    card is a column of rows; a row holds one setting. */
 
 /* ====== Row ====== */

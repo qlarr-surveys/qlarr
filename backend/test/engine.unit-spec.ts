@@ -4,8 +4,7 @@ import * as sandbox from '../src/engine/script-sandbox';
 
 /**
  * Exercises the survey-engine binding end to end against the published
- * `@qlarr/survey-engine` KMP build. Because that JS is the same code the JVM
- * runs, a stable, correctly-structured output here IS the parity check.
+ * `@qlarr/survey-engine` KMP build.
  */
 describe('EngineService (survey-engine binding)', () => {
   const engine = new EngineService();

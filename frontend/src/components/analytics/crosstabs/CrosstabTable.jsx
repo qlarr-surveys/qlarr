@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { NAMESPACES } from '~/hooks/useNamespaceLoader';
 import styles from './Crosstabs.module.css';
 
-// Cell shading as the phase-3.3 table draws it: the accent blue, from a
+// Cell shading: the accent blue, from a
 // faint wash on an empty cell to a third opacity on the fullest one.
 const HEAT_RGB = [58, 70, 216];
 const HEAT_MIN = 0.05;

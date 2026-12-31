@@ -8,8 +8,7 @@
  */
 export function getCompactTextFieldProps(compact, label) {
   if (compact) {
-    // A condition's value, drawn to docs/design/editor-phase-3.3.html: a
-    // white box under the condition's rule.
+    // A condition's value: a white box under the condition's rule.
     return {
       placeholder: label,
       size: 'small',

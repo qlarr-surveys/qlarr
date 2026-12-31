@@ -13,7 +13,7 @@ import { NAMESPACES } from "~/hooks/useNamespaceLoader";
 import styles from "./SetupFields.module.css";
 
 /**
- * The rows of the settings panel, drawn to docs/design/editor-phase-3.3.html.
+ * The rows of the settings panel.
  *
  * One rule draws differently depending on where the panel puts it: smaller in
  * the general settings above "Show advanced settings" ("basic"), larger in an

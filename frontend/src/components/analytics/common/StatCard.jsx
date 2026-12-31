@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
 
-// A label over one number, as the phase-3.3 analytics cards draw it.
+// A label over one number.
 const StatCard = React.memo(function StatCard({
   label,
   value,

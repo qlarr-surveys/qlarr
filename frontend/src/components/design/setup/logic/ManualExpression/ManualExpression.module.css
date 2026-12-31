@@ -1,5 +1,4 @@
-/* A rule written by hand, drawn to docs/design/editor-phase-3.3.html (Logic
-   tab, Show when → Manual expression). */
+/* A rule written by hand (Logic tab, Show when → Manual expression). */
 
 .box {
   display: flex;

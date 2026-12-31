@@ -633,6 +633,7 @@
   "repeat_source_placeholder": "Ausgangsfrage auswählen",
   "repeat_count": "Anzahl der Wiederholungen",
   "repeat_no_source": "Dies hat keine Wirkung, da keine Ausgangsfrage ausgewählt ist.",
+  "repeat_removes_show_when": "Wenn Sie dieses Element wiederholbar machen, wird seine „Anzeigen wenn“-Regel entfernt, da ein wiederholbares Element anhand seiner Wiederholungsquelle angezeigt wird.",
   "repeat_max": "Maximale Wiederholungen",
   "repeat_include_other": "„Sonstiges“ einbeziehen",
   "repeat_summary_constant": "Wird {{count}}-mal wiederholt.",

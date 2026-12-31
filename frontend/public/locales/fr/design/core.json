@@ -633,6 +633,7 @@
   "repeat_source_placeholder": "Choisir une question source",
   "repeat_count": "Nombre de répétitions",
   "repeat_no_source": "Ceci n'a aucun effet car aucune question source n'est sélectionnée.",
+  "repeat_removes_show_when": "Rendre cet élément répétable supprime sa règle « Afficher si », car un élément répétable s'affiche selon sa source de répétition.",
   "repeat_max": "Répétitions maximales",
   "repeat_include_other": "Inclure « Autre »",
   "repeat_summary_constant": "Se répète {{count}} fois.",

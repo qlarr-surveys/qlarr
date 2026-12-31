@@ -1,5 +1,4 @@
-/* The element code and the button that applies it, in one box
-   (docs/design/editor-phase-3.3.html). The code's fixed prefix ("Q", "G")
+/* The element code and the button that applies it, in one box. The code's fixed prefix ("Q", "G")
    reads as its first letter rather than as a separate chip. */
 
 .box {
