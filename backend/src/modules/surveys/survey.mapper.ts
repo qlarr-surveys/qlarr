@@ -33,6 +33,7 @@ export function simpleSurveyFromEntity(
       valid: version.valid,
       published: version.published,
       lastModified: version.lastModified,
+      webVersion: version.webVersion,
       status,
     },
     navigationData: survey.navigationData,
@@ -99,6 +100,7 @@ interface RawVersion {
   valid: boolean;
   published: boolean;
   last_modified: string | null;
+  web_version: number;
 }
 
 /** Postgres timestamps in a `to_jsonb` row look like "2024-01-15T10:30:00". */
@@ -113,6 +115,7 @@ function versionFromRow(v: RawVersion, surveyStatus: Status): VersionDto {
     valid: v.valid,
     published: v.published,
     lastModified: wall(v.last_modified),
+    webVersion: v.web_version,
     status: surveyStatus,
   };
 }

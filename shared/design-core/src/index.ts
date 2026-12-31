@@ -38,6 +38,8 @@ export { DESIGN_SURVEY_MODE } from "./constants/designMode";
 // with the AI theme agent).
 export * from "./constants/surveyTheme";
 export * from "./utils/surveyTheme";
+// The web version saved designs are stamped with: migrations + client checks.
+export * from "./webVersion";
 export {
   MAX_FILE_SIZE_BYTES,
   MAX_VIDEO_FILE_SIZE_BYTES,

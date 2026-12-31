@@ -18,6 +18,8 @@ export interface VersionDto {
   valid: boolean;
   published: boolean;
   lastModified: string | null;
+  /** The web version the design was saved with. */
+  webVersion: number;
   status: Status;
 }
 

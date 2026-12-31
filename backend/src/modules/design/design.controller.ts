@@ -22,7 +22,7 @@ import { MAX_TRANSLATIONS_UPLOAD_BYTES, uploadLimits } from '../../common/upload
 import {
   DesignDiffDto,
   DesignDto,
-  PublishInfo,
+  OfflineDesignRequest,
   SnapshotListDto,
   VersionDto,
 } from './design.dto';
@@ -54,9 +54,9 @@ export class DesignController {
   @Roles(Role.SUPER_ADMIN, Role.SURVEY_ADMIN, Role.SURVEYOR)
   offlineDesignDiff(
     @Param('surveyId') surveyId: string,
-    @Body() publishInfo: PublishInfo,
+    @Body() request: OfflineDesignRequest,
   ): Promise<DesignDiffDto> {
-    return this.design.offlineDesignDiff(surveyId, publishInfo);
+    return this.design.offlineDesignDiff(surveyId, request);
   }
 
   @Post(':surveyId/design')

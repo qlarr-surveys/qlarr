@@ -1,5 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { buildDesignState, changeContent, dedupeLanguages } from '@qlarr/design-core';
+import {
+  WEB_VERSION,
+  buildDesignState,
+  canRun,
+  changeContent,
+  dedupeLanguages,
+  migrateDesign,
+  needsMigration,
+} from '@qlarr/design-core';
 import { EntityManager } from 'typeorm';
 import { nowUtcString } from '../../common/datetime';
 import { isUuid } from '../../common/validation';
@@ -26,6 +34,7 @@ import {
 import {
   DesignDiffDto,
   DesignDto,
+  OfflineDesignRequest,
   PublishInfo,
   SnapshotListDto,
   VersionDto,
@@ -106,10 +115,10 @@ export class DesignService {
       const output = await this.engine.validate(JSON.stringify(toSave));
       return this.saveDraft(survey, latest, output, null, opts.userId);
     }
-    const before = await this.loadOutput(surveyId, latest.version);
+    const { version: current, output: before } = await this.loadVersion(surveyId, latest);
     const output = await this.engine.process(toSave, before.survey);
-    const snapshot = await this.snapshotBefore(survey, latest, before);
-    return this.saveDraft(survey, latest, output, snapshot, opts.userId);
+    const snapshot = await this.snapshotBefore(survey, current, before);
+    return this.saveDraft(survey, current, output, snapshot, opts.userId);
   }
 
   async restoreSnapshot(
@@ -145,9 +154,9 @@ export class DesignService {
     subVersion: number,
   ): Promise<DesignDto> {
     const { survey, latest } = await this.editableDraft(surveyId, version, subVersion);
-    const published = await this.versions.findLatestPublished(surveyId);
-    if (!published || latest.published) throw new NothingToRevertException();
-    const output = await this.loadOutput(surveyId, published.version);
+    const publishedRow = await this.versions.findLatestPublished(surveyId);
+    if (!publishedRow || latest.published) throw new NothingToRevertException();
+    const { version: published, output } = await this.loadVersion(surveyId, publishedRow);
 
     // No undo: every restore point is newer than the published version (publish
     // clears the history), so they all go with the draft.
@@ -260,6 +269,7 @@ export class DesignService {
           valid: isValid(output),
           published: false,
           schema: output.schema,
+          webVersion: WEB_VERSION,
           lastModified: nowUtcString(),
           lastModifiedBy: userId ?? null,
         },
@@ -276,9 +286,37 @@ export class DesignService {
     };
   }
 
-  private async loadOutput(surveyId: string, version: number): Promise<ValidationJsonOutput> {
-    const json = await this.files.getText(surveyId, SurveyFolder.Design, String(version));
-    return JSON.parse(json) as ValidationJsonOutput;
+  /**
+   * A version's design, migrated first if it was saved with an older web
+   * version. A migrated design is re-validated and saved back under a new
+   * sub-version, so offline clients pick it up; the returned row is current.
+   */
+  private async loadVersion(
+    surveyId: string,
+    row: VersionEntity,
+  ): Promise<{ version: VersionEntity; output: ValidationJsonOutput }> {
+    const json = await this.files.getText(surveyId, SurveyFolder.Design, String(row.version));
+    const output = JSON.parse(json) as ValidationJsonOutput;
+    if (!needsMigration(row.webVersion)) return { version: row, output };
+
+    const migrated = await this.engine.validate(
+      JSON.stringify(migrateDesign(output.survey, row.webVersion)),
+    );
+    await this.files.uploadText(
+      surveyId,
+      SurveyFolder.Design,
+      JSON.stringify(migrated),
+      String(row.version),
+    );
+    const version = await this.versions.save({
+      ...row,
+      subVersion: row.subVersion + 1,
+      valid: isValid(migrated),
+      schema: migrated.schema,
+      webVersion: WEB_VERSION,
+      lastModified: nowUtcString(),
+    });
+    return { version, output: migrated };
   }
 
   /** The survey's texts as CSV, one column per survey language. */
@@ -323,14 +361,10 @@ export class DesignService {
     to: string,
     userId: string | null = null,
   ): Promise<DesignDto> {
-    const { survey, latest } = await this.loadDraft(surveyId);
-    const savedDesign = await this.files.getText(
-      surveyId,
-      SurveyFolder.Design,
-      String(latest.version),
-    );
-    const output = await this.engine.changeCode(savedDesign, from, to);
-    const before = JSON.parse(savedDesign) as ValidationJsonOutput;
+    const draft = await this.loadDraft(surveyId);
+    const { survey } = draft;
+    const { version: latest, output: before } = await this.loadVersion(surveyId, draft.latest);
+    const output = await this.engine.changeCode(JSON.stringify(before), from, to);
     const snapshot = await this.snapshotBefore(survey, latest, before);
     return this.saveDraft(survey, latest, output, snapshot, userId, (tx) =>
       renameCodeInCalculations(tx, surveyId, from, to),
@@ -349,19 +383,20 @@ export class DesignService {
     version: number,
     subVersion: number,
   ): Promise<VersionDto> {
-    const latest = await this.versions.findLatest(surveyId);
-    if (!latest) throw new DesignException();
-    const latestPublished = await this.versions.findLatestPublished(surveyId);
-    if (version !== latest.version || subVersion !== latest.subVersion) {
-      throw new DesignOutOfSyncException(latest.subVersion);
+    const latestRow = await this.versions.findLatest(surveyId);
+    if (!latestRow) throw new DesignException();
+    const latestPublishedRow = await this.versions.findLatestPublished(surveyId);
+    if (version !== latestRow.version || subVersion !== latestRow.subVersion) {
+      throw new DesignOutOfSyncException(latestRow.subVersion);
     }
-    if (!latest.valid) throw new InvalidDesignException();
     if (
-      (!latestPublished && latest.version !== 1) ||
-      (latestPublished && latest.version - latestPublished.version > 1)
+      (!latestPublishedRow && latestRow.version !== 1) ||
+      (latestPublishedRow && latestRow.version - latestPublishedRow.version > 1)
     ) {
-      throw new DesignOutOfSyncException(latest.subVersion);
+      throw new DesignOutOfSyncException(latestRow.subVersion);
     }
+    const { version: latest, output: newOutput } = await this.loadVersion(surveyId, latestRow);
+    if (!latest.valid) throw new InvalidDesignException();
 
     const survey = await this.surveys().findOne({ where: { id: surveyId } });
     if (!survey) throw new SurveyNotFoundException();
@@ -371,15 +406,8 @@ export class DesignService {
       await this.surveys().save(survey);
     }
 
-    const newJson = await this.files.getText(
-      surveyId,
-      SurveyFolder.Design,
-      String(latest.version),
-    );
-    const newOutput = JSON.parse(newJson) as ValidationJsonOutput;
-
     let saved: VersionEntity;
-    if (!latestPublished) {
+    if (!latestPublishedRow) {
       // First publish ever — the row write and clearing the history, together.
       saved = await this.db.manager.transaction(async (tx) => {
         await this.snapshots.deleteAll(surveyId, tx);
@@ -395,12 +423,11 @@ export class DesignService {
         );
       });
     } else {
-      const oldJson = await this.files.getText(
+      const { version: latestPublished, output: oldOutput } = await this.loadVersion(
         surveyId,
-        SurveyFolder.Design,
-        String(latestPublished.version),
+        latestPublishedRow,
       );
-      const oldIndex = (JSON.parse(oldJson) as ValidationJsonOutput).componentIndexList;
+      const oldIndex = oldOutput.componentIndexList;
       survey.lastModified = nowUtcString();
 
       if (sameComponentIndex(oldIndex, newOutput.componentIndexList)) {
@@ -411,7 +438,7 @@ export class DesignService {
         await this.files.uploadText(
           surveyId,
           SurveyFolder.Design,
-          newJson,
+          JSON.stringify(newOutput),
           String(latestPublished.version),
         );
         // Re-point responses, drop the working version row, bump the published
@@ -474,42 +501,39 @@ export class DesignService {
    */
   async offlineDesignDiff(
     surveyId: string,
-    publishInfo: PublishInfo,
+    request: OfflineDesignRequest,
   ): Promise<DesignDiffDto> {
+    const { clientWebVersion = 1, ...publishInfo } = request;
     const survey = await this.surveys().findOne({ where: { id: surveyId } });
     if (!survey) throw new SurveyNotFoundException();
     if (survey.status === 'CLOSED') throw new SurveyIsClosedException();
 
-    const published = await this.versions.findLatestPublished(surveyId);
-    if (!published) throw new NoPublishedVersionException();
+    const publishedRow = await this.versions.findLatestPublished(surveyId);
+    if (!publishedRow) throw new NoPublishedVersionException();
+    const { version: published, output } = await this.loadVersion(surveyId, publishedRow);
+    const latestInfo: PublishInfo = {
+      version: published.version,
+      subVersion: published.subVersion,
+      lastModified: published.lastModified ?? '',
+      webVersion: published.webVersion,
+    };
 
+    if (!canRun(published.webVersion, clientWebVersion)) {
+      return { files: [], publishInfo: latestInfo, canRun: false };
+    }
     if (
       published.version === publishInfo.version &&
       published.subVersion === publishInfo.subVersion
     ) {
-      return { files: [], publishInfo };
+      return { files: [], publishInfo, canRun: true };
     }
 
-    const json = await this.files.getText(
-      surveyId,
-      SurveyFolder.Design,
-      String(published.version),
-    );
-    const output = JSON.parse(json) as ValidationJsonOutput;
     const files = await this.files.surveyResourcesFiles(
       surveyId,
       this.engine.resources(output),
       publishInfo.lastModified,
     );
-    return {
-      files,
-      publishInfo: {
-        version: published.version,
-        subVersion: published.subVersion,
-        lastModified: published.lastModified ?? '',
-      },
-      validationJsonOutput: output,
-    };
+    return { files, publishInfo: latestInfo, canRun: true, validationJsonOutput: output };
   }
 
   /** Delete resource files no longer referenced by the (published) design. */
@@ -554,12 +578,7 @@ export class DesignService {
       // first publish); no version at all means broken data.
       throw published ? new SurveyNotPublishedException() : new DesignException();
     }
-    const json = await this.files.getText(
-      surveyId,
-      SurveyFolder.Design,
-      String(version.version),
-    );
-    return { survey, version, output: JSON.parse(json) as ValidationJsonOutput };
+    return { survey, ...(await this.loadVersion(surveyId, version)) };
   }
 
   /** Load a survey's processed design (from S3) for a specific version. */
@@ -571,12 +590,7 @@ export class DesignService {
     if (!survey) throw new SurveyNotFoundException();
     const versionRow = await this.versions.findByVersion(surveyId, version);
     if (!versionRow) throw new DesignException();
-    const json = await this.files.getText(
-      surveyId,
-      SurveyFolder.Design,
-      String(versionRow.version),
-    );
-    return { survey, version: versionRow, output: JSON.parse(json) as ValidationJsonOutput };
+    return { survey, ...(await this.loadVersion(surveyId, versionRow)) };
   }
 
   private toVersionDto(v: VersionEntity, statusDb: string | null): VersionDto {
@@ -587,6 +601,7 @@ export class DesignService {
       valid: v.valid,
       published: v.published,
       lastModified: v.lastModified,
+      webVersion: v.webVersion,
       status: statusFromDb(statusDb),
     };
   }

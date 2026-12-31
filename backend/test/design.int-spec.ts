@@ -10,6 +10,7 @@ const SURVEY = '10000000-0000-0000-0000-000000000001';
 const SURVEY_CLOSED = '10000000-0000-0000-0000-000000000002';
 const SURVEY_PUB = '10000000-0000-0000-0000-000000000003';
 const SURVEY_OFF = '10000000-0000-0000-0000-000000000004';
+const SURVEY_OLD = '10000000-0000-0000-0000-000000000005';
 
 const token = (roles: string[]) => bearer({ authorities: roles });
 const SUPER = token(['super_admin']);
@@ -62,6 +63,7 @@ describe('Survey design (get + set)', () => {
     await addSurvey(SURVEY_CLOSED, 'CLOSED');
     await addSurvey(SURVEY_PUB, 'DRAFT');
     await addSurvey(SURVEY_OFF, 'ACTIVE');
+    await addSurvey(SURVEY_OLD, 'DRAFT');
     await root.query(
       `UPDATE versions SET published = true WHERE survey_id = $1`,
       [SURVEY_OFF],
@@ -233,6 +235,35 @@ describe('Survey design (get + set)', () => {
         .expect(400));
   });
 
+  describe('web version migration', () => {
+    const row = () =>
+      root
+        .query(`SELECT sub_version, web_version FROM versions WHERE survey_id = $1`, [SURVEY_OLD])
+        .then((rows) => rows[0]);
+
+    it('migrates a design saved with an older web version on its first load, once', async () => {
+      await root.query(`UPDATE versions SET web_version = 0 WHERE survey_id = $1`, [SURVEY_OLD]);
+
+      const res = await request(server())
+        .get(`/survey/${SURVEY_OLD}/design`)
+        .set('Authorization', SUPER)
+        .expect(200);
+      expect(res.body.versionDto).toMatchObject({ subVersion: 2, webVersion: 1 });
+      expect(files.uploadText).toHaveBeenCalledWith(
+        SURVEY_OLD,
+        expect.anything(),
+        expect.any(String),
+        '1',
+      );
+      expect(await row()).toEqual({ sub_version: 2, web_version: 1 });
+
+      files.uploadText.mockClear();
+      await request(server()).get(`/survey/${SURVEY_OLD}/design`).set('Authorization', SUPER).expect(200);
+      expect(files.uploadText).not.toHaveBeenCalled();
+      expect(await row()).toEqual({ sub_version: 2, web_version: 1 });
+    });
+  });
+
   describe('POST /survey/:id/offline/design', () => {
     it('echoes the publish info when the client is up to date', async () => {
       const res = await request(server())
@@ -255,7 +286,20 @@ describe('Survey design (get + set)', () => {
         { name: 'logo.png', size: 10, lastModified: '2024-06-01 00:00:00' },
       ]);
       expect(res.body.validationJsonOutput).toBeDefined();
-      expect(res.body.publishInfo).toMatchObject({ version: 1, subVersion: 1 });
+      expect(res.body.canRun).toBe(true);
+      expect(res.body.publishInfo).toMatchObject({ version: 1, subVersion: 1, webVersion: 1 });
+    });
+
+    it('leaves the design out when the client web version is too old', async () => {
+      const res = await request(server())
+        .post(`/survey/${SURVEY_OFF}/offline/design`)
+        .set('Authorization', SURVEYOR)
+        .send({ version: 0, subVersion: 0, lastModified: '2024-01-01 00:00:00', clientWebVersion: 0 })
+        .expect(201);
+      expect(res.body.canRun).toBe(false);
+      expect(res.body.validationJsonOutput).toBeUndefined();
+      expect(res.body.files).toEqual([]);
+      expect(res.body.publishInfo).toMatchObject({ version: 1, subVersion: 1, webVersion: 1 });
     });
 
     it('500 when the survey has no published version', () =>

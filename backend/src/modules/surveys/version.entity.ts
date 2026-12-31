@@ -49,6 +49,10 @@ export class VersionEntity {
   })
   lastModified: string;
 
+  /** The web version the design file was saved with (`WEB_VERSION`). */
+  @Column({ name: 'web_version', type: 'int', default: 1 })
+  webVersion: number;
+
   /** Who last saved this version; a snapshot of it credits them. */
   @Column({ name: 'last_modified_by', type: 'uuid', nullable: true })
   lastModifiedBy: string | null;

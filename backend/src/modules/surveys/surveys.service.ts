@@ -303,6 +303,8 @@ export class SurveysService {
       valid: simple.latestVersion.valid,
       published: false,
       schema: [],
+      // Exports from before versioning carry none; the design migrates on first load.
+      webVersion: simple.latestVersion.webVersion ?? 1,
       lastModified: now,
     });
     return surveyToDto(entity);
