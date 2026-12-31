@@ -40,6 +40,7 @@ export const routes = {
   resetPassword: "/reset-password",
   dashboard: "/",
   manageUsers: "/manage-users",
+  apiKeys: "/api-keys",
   addUser: "/add-user",
   editUser: "/edit-user/:userId",
   profile: "/profile",

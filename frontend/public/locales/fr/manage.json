@@ -98,6 +98,8 @@
     "navigation_hint": "Comment les répondants parcourent le sondage.",
     "quotas_hint": "Limitez le nombre de réponses que le sondage, ou chaque groupe de répondants, peut recueillir.",
     "export_hint": "Téléchargez la définition du sondage pour la sauvegarder ou l’importer ailleurs.",
+    "webhooks": "Webhooks",
+    "webhooks_hint": "Envoyer chaque réponse soumise ou supprimée à une URL (Make, n8n, votre propre endpoint).",
     "badge_action": "Action",
     "badge_off": "Désactivé",
     "about_setting": "À propos de {{name}}",
@@ -301,6 +303,7 @@
     "save": "Enregistrer",
     "title": "Profil",
     "manage_users": "Gérer les Utilisateurs",
+    "api_keys": "Clés API",
     "logout": "Déconnexion",
     "section_personal": "Personnel"
   },
@@ -935,5 +938,41 @@
     "message_set": "Message personnalisé défini",
     "message_not_set": "Non défini : la page de fin normale est affichée",
     "edit_message": "Modifier dans l'éditeur"
+  },
+  "webhooks": {
+    "event_submitted": "Soumise",
+    "event_deleted": "Supprimée",
+    "added_by_key": "ajouté par la clé API « {{name}} »",
+    "added_in_settings": "ajouté dans les paramètres",
+    "remove": "Supprimer le webhook",
+    "add_label": "Ajouter un webhook",
+    "add": "Ajouter",
+    "secret": "Secret de signature (affiché une seule fois). Vérifiez l'en-tête <code>X-Qlarr-Signature</code> avec :",
+    "copy_secret": "Copier le secret"
+  },
+  "api_keys": {
+    "title": "Clés API",
+    "description": "Les clés donnent un accès en lecture aux réponses via l'API publique (Zapier, Make, n8n, Databricks, scripts).",
+    "create_key": "Créer une clé",
+    "name": "Nom",
+    "key": "Clé",
+    "surveys": "Enquêtes",
+    "created": "Créée",
+    "last_used": "Dernière utilisation",
+    "empty": "Aucune clé API pour l'instant.",
+    "all_surveys": "Toutes les enquêtes",
+    "only_these": "Uniquement ces enquêtes",
+    "choose_surveys": "Choisir des enquêtes",
+    "revoke": "Révoquer",
+    "create_title": "Créer une clé API",
+    "name_placeholder": "ex. Zapier",
+    "cancel": "Annuler",
+    "create": "Créer",
+    "new_key_title": "Votre nouvelle clé API",
+    "copy_warning": "Copiez-la maintenant. Elle ne sera plus affichée.",
+    "copy": "Copier",
+    "done": "Terminé",
+    "revoke_title": "Révoquer la clé API",
+    "revoke_description": "Révoquer « {{name}} » ? Tout ce qui l'utilise cessera de fonctionner, et ses webhooks seront supprimés."
   }
 }

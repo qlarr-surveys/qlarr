@@ -98,6 +98,8 @@
     "navigation_hint": "Como os respondentes avançam pela pesquisa.",
     "quotas_hint": "Limite quantas respostas a pesquisa, ou cada grupo de respondentes, pode coletar.",
     "export_hint": "Baixe a definição da pesquisa para fazer backup ou importá-la em outro lugar.",
+    "webhooks": "Webhooks",
+    "webhooks_hint": "Envie cada resposta enviada ou excluída para uma URL (Make, n8n, seu próprio endpoint).",
     "badge_action": "Ação",
     "badge_off": "Desligado",
     "about_setting": "Sobre {{name}}",
@@ -301,6 +303,7 @@
     "save": "Salvar",
     "title": "Perfil",
     "manage_users": "Gerenciar Usuários",
+    "api_keys": "Chaves de API",
     "logout": "Sair",
     "section_personal": "Pessoal"
   },
@@ -935,5 +938,41 @@
     "message_set": "Mensagem personalizada definida",
     "message_not_set": "Não definida: é exibida a página final normal",
     "edit_message": "Editar no designer"
+  },
+  "webhooks": {
+    "event_submitted": "Enviada",
+    "event_deleted": "Excluída",
+    "added_by_key": "adicionado pela chave de API \"{{name}}\"",
+    "added_in_settings": "adicionado nas configurações",
+    "remove": "Remover webhook",
+    "add_label": "Adicionar webhook",
+    "add": "Adicionar",
+    "secret": "Segredo de assinatura (exibido uma única vez). Use-o para verificar o cabeçalho <code>X-Qlarr-Signature</code>:",
+    "copy_secret": "Copiar segredo"
+  },
+  "api_keys": {
+    "title": "Chaves de API",
+    "description": "As chaves dão acesso de leitura às respostas pela API pública (Zapier, Make, n8n, Databricks, scripts).",
+    "create_key": "Criar chave",
+    "name": "Nome",
+    "key": "Chave",
+    "surveys": "Pesquisas",
+    "created": "Criada",
+    "last_used": "Último uso",
+    "empty": "Ainda não há chaves de API.",
+    "all_surveys": "Todas as pesquisas",
+    "only_these": "Apenas estas pesquisas",
+    "choose_surveys": "Escolher pesquisas",
+    "revoke": "Revogar",
+    "create_title": "Criar chave de API",
+    "name_placeholder": "ex.: Zapier",
+    "cancel": "Cancelar",
+    "create": "Criar",
+    "new_key_title": "Sua nova chave de API",
+    "copy_warning": "Copie-a agora. Ela não será exibida novamente.",
+    "copy": "Copiar",
+    "done": "Concluído",
+    "revoke_title": "Revogar chave de API",
+    "revoke_description": "Revogar \"{{name}}\"? Tudo o que a usa deixará de funcionar, e seus webhooks serão removidos."
   }
 }

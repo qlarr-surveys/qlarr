@@ -98,6 +98,8 @@
     "navigation_hint": "كيف يتنقل المشاركون خلال الاستطلاع.",
     "quotas_hint": "حدّد عدد الردود التي يمكن أن يجمعها الاستطلاع أو كل مجموعة من المشاركين.",
     "export_hint": "نزّل تعريف الاستطلاع لحفظ نسخة احتياطية منه أو لاستيراده في مكان آخر.",
+    "webhooks": "خطافات الويب",
+    "webhooks_hint": "أرسل كل استجابة مُرسَلة أو محذوفة إلى عنوان URL (Make أو n8n أو نقطة النهاية الخاصة بك).",
     "badge_action": "إجراء",
     "badge_off": "متوقف",
     "about_setting": "عن {{name}}",
@@ -305,6 +307,7 @@
     "save": "يحفظ",
     "title": "حساب تعريفي",
     "manage_users": "إدارة المستخدمين",
+    "api_keys": "مفاتيح API",
     "logout": "تسجيل الخروج",
     "section_personal": "شخصي"
   },
@@ -943,5 +946,41 @@
     "message_set": "تم تعيين رسالة مخصصة",
     "message_not_set": "غير معيّنة: تُعرض صفحة النهاية العادية",
     "edit_message": "تعديل في المصمم"
+  },
+  "webhooks": {
+    "event_submitted": "مُرسَلة",
+    "event_deleted": "محذوفة",
+    "added_by_key": "أُضيف بواسطة مفتاح API \"{{name}}\"",
+    "added_in_settings": "أُضيف في الإعدادات",
+    "remove": "إزالة خطاف الويب",
+    "add_label": "إضافة خطاف ويب",
+    "add": "إضافة",
+    "secret": "سر التوقيع (يُعرض مرة واحدة). تحقّق به من الترويسة <code>X-Qlarr-Signature</code>:",
+    "copy_secret": "نسخ السر"
+  },
+  "api_keys": {
+    "title": "مفاتيح API",
+    "description": "تمنح المفاتيح صلاحية قراءة الاستجابات عبر واجهة API العامة (Zapier وMake وn8n وDatabricks والبرامج النصية).",
+    "create_key": "إنشاء مفتاح",
+    "name": "الاسم",
+    "key": "المفتاح",
+    "surveys": "الاستبيانات",
+    "created": "تاريخ الإنشاء",
+    "last_used": "آخر استخدام",
+    "empty": "لا توجد مفاتيح API بعد.",
+    "all_surveys": "كل الاستبيانات",
+    "only_these": "هذه الاستبيانات فقط",
+    "choose_surveys": "اختر الاستبيانات",
+    "revoke": "إلغاء",
+    "create_title": "إنشاء مفتاح API",
+    "name_placeholder": "مثلًا Zapier",
+    "cancel": "إلغاء الأمر",
+    "create": "إنشاء",
+    "new_key_title": "مفتاح API الجديد",
+    "copy_warning": "انسخه الآن. لن يُعرض مرة أخرى.",
+    "copy": "نسخ",
+    "done": "تم",
+    "revoke_title": "إلغاء مفتاح API",
+    "revoke_description": "إلغاء \"{{name}}\"؟ سيتوقف كل ما يستخدمه عن العمل، وستُزال خطافات الويب الخاصة به."
   }
 }
