@@ -20,16 +20,18 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import ContentCopy from "@mui/icons-material/ContentCopy";
 import DeleteOutline from "@mui/icons-material/DeleteOutline";
 import ConfirmActionModal from "~/components/common/ConfirmActionModal";
 import { useService } from "~/hooks/use-service";
+import { NAMESPACES } from "~/hooks/useNamespaceLoader";
 import styles from "./ApiKeys.module.css";
 
-// Throwaway prototype: English-only strings.
 const formatDate = (value) => (value ? new Date(value).toLocaleString() : "—");
 
 function ApiKeys() {
+  const { t } = useTranslation(NAMESPACES.MANAGE);
   const service = useService("apiKey");
   const [keys, setKeys] = useState([]);
   const [createOpen, setCreateOpen] = useState(false);
@@ -84,25 +86,24 @@ function ApiKeys() {
     <Box className={styles.mainContainer}>
       <Box className={styles.header}>
         <Box>
-          <Typography variant="h4">API keys</Typography>
+          <Typography variant="h4">{t("api_keys.title")}</Typography>
           <Typography variant="body2" color="text.secondary">
-            Keys give read access to responses through the public API (Zapier,
-            Make, n8n, Databricks, scripts).
+            {t("api_keys.description")}
           </Typography>
         </Box>
         <Button variant="contained" onClick={openCreate}>
-          Create key
+          {t("api_keys.create_key")}
         </Button>
       </Box>
 
       <Table>
         <TableHead>
           <TableRow>
-            <TableCell>Name</TableCell>
-            <TableCell>Key</TableCell>
-            <TableCell>Surveys</TableCell>
-            <TableCell>Created</TableCell>
-            <TableCell>Last used</TableCell>
+            <TableCell>{t("api_keys.name")}</TableCell>
+            <TableCell>{t("api_keys.key")}</TableCell>
+            <TableCell>{t("api_keys.surveys")}</TableCell>
+            <TableCell>{t("api_keys.created")}</TableCell>
+            <TableCell>{t("api_keys.last_used")}</TableCell>
             <TableCell />
           </TableRow>
         </TableHead>
@@ -110,7 +111,7 @@ function ApiKeys() {
           {keys.length === 0 && (
             <TableRow>
               <TableCell colSpan={6} align="center">
-                No API keys yet.
+                {t("api_keys.empty")}
               </TableCell>
             </TableRow>
           )}
@@ -121,12 +122,12 @@ function ApiKeys() {
               <TableCell>
                 {key.surveys
                   ? key.surveys.map((s) => s.name).join(", ") || "—"
-                  : "All surveys"}
+                  : t("api_keys.all_surveys")}
               </TableCell>
               <TableCell>{formatDate(key.createdAt)}</TableCell>
               <TableCell>{formatDate(key.lastUsedAt)}</TableCell>
               <TableCell align="right">
-                <IconButton aria-label="Revoke" onClick={() => setToRevoke(key)}>
+                <IconButton aria-label={t("api_keys.revoke")} onClick={() => setToRevoke(key)}>
                   <DeleteOutline />
                 </IconButton>
               </TableCell>
@@ -136,14 +137,14 @@ function ApiKeys() {
       </Table>
 
       <Dialog open={createOpen} onClose={() => setCreateOpen(false)} fullWidth maxWidth="xs">
-        <DialogTitle>Create API key</DialogTitle>
+        <DialogTitle>{t("api_keys.create_title")}</DialogTitle>
         <DialogContent>
           <TextField
             autoFocus
             fullWidth
             margin="dense"
-            label="Name"
-            placeholder="e.g. Zapier"
+            label={t("api_keys.name")}
+            placeholder={t("api_keys.name_placeholder")}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -152,8 +153,8 @@ function ApiKeys() {
             onChange={(e) => setAllSurveys(e.target.value === "all")}
             sx={{ mt: 1 }}
           >
-            <FormControlLabel value="all" control={<Radio />} label="All surveys" />
-            <FormControlLabel value="some" control={<Radio />} label="Only these surveys" />
+            <FormControlLabel value="all" control={<Radio />} label={t("api_keys.all_surveys")} />
+            <FormControlLabel value="some" control={<Radio />} label={t("api_keys.only_these")} />
           </RadioGroup>
           {!allSurveys && (
             <Autocomplete
@@ -164,29 +165,31 @@ function ApiKeys() {
               getOptionLabel={(s) => s.name}
               isOptionEqualToValue={(a, b) => a.id === b.id}
               renderInput={(params) => (
-                <TextField {...params} placeholder="Choose surveys" />
+                <TextField {...params} placeholder={t("api_keys.choose_surveys")} />
               )}
             />
           )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setCreateOpen(false)}>Cancel</Button>
+          <Button onClick={() => setCreateOpen(false)}>
+            {t("api_keys.cancel")}
+          </Button>
           <Button variant="contained" disabled={!canCreate} onClick={create}>
-            Create
+            {t("api_keys.create")}
           </Button>
         </DialogActions>
       </Dialog>
 
       <Dialog open={!!createdKey} onClose={() => setCreatedKey(null)} fullWidth maxWidth="sm">
-        <DialogTitle>Your new API key</DialogTitle>
+        <DialogTitle>{t("api_keys.new_key_title")}</DialogTitle>
         <DialogContent>
           <Alert severity="warning" sx={{ mb: 2 }}>
-            Copy it now. It won't be shown again.
+            {t("api_keys.copy_warning")}
           </Alert>
           <Box className={styles.keyBox}>
             <code>{createdKey}</code>
             <IconButton
-              aria-label="Copy"
+              aria-label={t("api_keys.copy")}
               onClick={() => navigator.clipboard.writeText(createdKey)}
             >
               <ContentCopy fontSize="small" />
@@ -195,7 +198,7 @@ function ApiKeys() {
         </DialogContent>
         <DialogActions>
           <Button variant="contained" onClick={() => setCreatedKey(null)}>
-            Done
+            {t("api_keys.done")}
           </Button>
         </DialogActions>
       </Dialog>
@@ -204,10 +207,10 @@ function ApiKeys() {
         open={!!toRevoke}
         onClose={() => setToRevoke(null)}
         onConfirm={revoke}
-        title="Revoke API key"
-        description={`Revoke "${toRevoke?.name}"? Anything using it stops working, and its webhooks are removed.`}
-        cancelLabel="Cancel"
-        confirmLabel="Revoke"
+        title={t("api_keys.revoke_title")}
+        description={t("api_keys.revoke_description", { name: toRevoke?.name })}
+        cancelLabel={t("api_keys.cancel")}
+        confirmLabel={t("api_keys.revoke")}
       />
     </Box>
   );

@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Copy, Trash2 } from "lucide-react";
 import { useSelector } from "react-redux";
+import { Trans, useTranslation } from "react-i18next";
+import { NAMESPACES } from "~/hooks/useNamespaceLoader";
 import { useService } from "~/hooks/use-service";
 import { isSurveyAdmin } from "~/constants/roles";
 import {
@@ -10,14 +12,14 @@ import {
 } from "~/components/manage/SettingsFields";
 import styles from "./SurveyWebhooks.module.css";
 
-// Throwaway prototype: English-only strings.
 const EVENTS = [
-  { value: "response.submitted", label: "Submitted" },
-  { value: "response.deleted", label: "Deleted" },
+  { value: "response.submitted", label: "webhooks.event_submitted" },
+  { value: "response.deleted", label: "webhooks.event_deleted" },
 ];
 
 /** The Webhooks card: list, add and remove the survey's webhooks. */
 function SurveyWebhooks() {
+  const { t } = useTranslation(NAMESPACES.MANAGE);
   const survey = useSelector((state) => state.editState.survey);
   const surveyService = useService("survey");
   const [webhooks, setWebhooks] = useState([]);
@@ -71,18 +73,21 @@ function SurveyWebhooks() {
                   <span className={styles.url}>{hook.url}</span>
                   <span className={styles.meta}>
                     {hook.events
-                      .map((e) => EVENTS.find((x) => x.value === e)?.label ?? e)
+                      .map((e) => {
+                        const label = EVENTS.find((x) => x.value === e)?.label;
+                        return label ? t(label) : e;
+                      })
                       .join(", ")}
                     {" · "}
                     {hook.apiKeyName
-                      ? `added by API key "${hook.apiKeyName}"`
-                      : "added in settings"}
+                      ? t("webhooks.added_by_key", { name: hook.apiKeyName })
+                      : t("webhooks.added_in_settings")}
                   </span>
                 </div>
                 {canEdit && (
                   <button
                     type="button"
-                    aria-label="Remove webhook"
+                    aria-label={t("webhooks.remove")}
                     className={styles.iconButton}
                     onClick={() => remove(hook.id)}
                   >
@@ -97,7 +102,7 @@ function SurveyWebhooks() {
 
       {canEdit && (
         <SettingRow>
-          <FieldHead label="Add webhook" htmlFor="webhook-url" />
+          <FieldHead label={t("webhooks.add_label")} htmlFor="webhook-url" />
           <div className={styles.addRow}>
             <input
               id="webhook-url"
@@ -113,7 +118,7 @@ function SurveyWebhooks() {
               disabled={saving || !url.trim() || events.length === 0}
               onClick={add}
             >
-              Add
+              {t("webhooks.add")}
             </button>
           </div>
           <div className={styles.events}>
@@ -124,21 +129,24 @@ function SurveyWebhooks() {
                   checked={events.includes(e.value)}
                   onChange={() => toggleEvent(e.value)}
                 />
-                {e.label}
+                {t(e.label)}
               </label>
             ))}
           </div>
           {secret && (
             <div className={styles.secret}>
               <span>
-                Signing secret (shown once). Verify the{" "}
-                <code>X-Qlarr-Signature</code> header with it:
+                <Trans
+                  t={t}
+                  i18nKey="webhooks.secret"
+                  components={{ code: <code /> }}
+                />
               </span>
               <div className={styles.secretValue}>
                 <code>{secret}</code>
                 <button
                   type="button"
-                  aria-label="Copy secret"
+                  aria-label={t("webhooks.copy_secret")}
                   className={styles.iconButton}
                   onClick={() => navigator.clipboard.writeText(secret)}
                 >

@@ -98,6 +98,8 @@
     "navigation_hint": "How respondents move through the survey.",
     "quotas_hint": "Cap how many responses the survey, or each group of respondents, can collect.",
     "export_hint": "Download the survey definition to back it up or import it elsewhere.",
+    "webhooks": "Webhooks",
+    "webhooks_hint": "Send each submitted or deleted response to a URL (Make, n8n, your own endpoint).",
     "badge_action": "Action",
     "badge_off": "Off",
     "about_setting": "About {{name}}",
@@ -300,6 +302,7 @@
     "save": "Save",
     "title": "Profile",
     "manage_users": "Manage Users",
+    "api_keys": "API keys",
     "logout": "Logout",
     "section_personal": "Personal"
   },
@@ -934,5 +937,41 @@
     "message_set": "Custom message set",
     "message_not_set": "Not set: respondents see the normal end page",
     "edit_message": "Edit in designer"
+  },
+  "webhooks": {
+    "event_submitted": "Submitted",
+    "event_deleted": "Deleted",
+    "added_by_key": "added by API key \"{{name}}\"",
+    "added_in_settings": "added in settings",
+    "remove": "Remove webhook",
+    "add_label": "Add webhook",
+    "add": "Add",
+    "secret": "Signing secret (shown once). Verify the <code>X-Qlarr-Signature</code> header with it:",
+    "copy_secret": "Copy secret"
+  },
+  "api_keys": {
+    "title": "API keys",
+    "description": "Keys give read access to responses through the public API (Zapier, Make, n8n, Databricks, scripts).",
+    "create_key": "Create key",
+    "name": "Name",
+    "key": "Key",
+    "surveys": "Surveys",
+    "created": "Created",
+    "last_used": "Last used",
+    "empty": "No API keys yet.",
+    "all_surveys": "All surveys",
+    "only_these": "Only these surveys",
+    "choose_surveys": "Choose surveys",
+    "revoke": "Revoke",
+    "create_title": "Create API key",
+    "name_placeholder": "e.g. Zapier",
+    "cancel": "Cancel",
+    "create": "Create",
+    "new_key_title": "Your new API key",
+    "copy_warning": "Copy it now. It won't be shown again.",
+    "copy": "Copy",
+    "done": "Done",
+    "revoke_title": "Revoke API key",
+    "revoke_description": "Revoke \"{{name}}\"? Anything using it stops working, and its webhooks are removed."
   }
 }

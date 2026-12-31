@@ -458,8 +458,10 @@ export class ResponseService {
     for (const file of attached) {
       await this.files.delete(surveyId, folder, file.name);
     }
-    await this.responses.deleteById(responseId);
-    await this.live.onDeleted(surveyId, responseId);
+    // Previews and incomplete responses never reached API clients or webhooks.
+    if (await this.responses.deleteById(responseId)) {
+      await this.live.onDeleted(surveyId, responseId);
+    }
   }
 }
 

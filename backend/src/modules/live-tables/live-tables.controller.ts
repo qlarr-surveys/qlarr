@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -19,6 +20,7 @@ import {
   IsString,
   IsUrl,
   IsUUID,
+  isISO8601,
   Length,
 } from 'class-validator';
 import { CurrentUser } from '../../auth/current-user.decorator';
@@ -48,6 +50,20 @@ class SubscribeDto {
   @ArrayNotEmpty()
   @IsIn(['response.submitted', 'response.deleted'], { each: true })
   events!: LiveEvent[];
+}
+
+/**
+ * `since` as a UTC ISO string. Any ISO 8601 offset is applied; a time without
+ * one is taken as UTC (as a date alone already is), not as server-local time.
+ */
+function parseSince(since?: string): string | undefined {
+  if (since == null) return undefined;
+  const utc = /T[^Z+-]*$/.test(since) ? `${since}Z` : since;
+  const date = new Date(utc);
+  if (!isISO8601(since, { strict: true }) || Number.isNaN(date.getTime())) {
+    throw new BadRequestException('since must be an ISO 8601 date');
+  }
+  return date.toISOString();
 }
 
 /** API key management for super admins (JWT auth). */
@@ -154,7 +170,7 @@ export class PublicApiController {
     this.live.assertAllowed(key, surveyId);
     return this.live.submittedResponses(
       surveyId,
-      since,
+      parseSince(since),
       after,
       Number(limit) || 100,
       latest === 'true',
@@ -168,7 +184,7 @@ export class PublicApiController {
     @Query('since') since?: string,
   ) {
     this.live.assertAllowed(key, surveyId);
-    return this.live.deletedResponses(surveyId, since);
+    return this.live.deletedResponses(surveyId, parseSince(since));
   }
 
   @Post('surveys/:surveyId/webhooks')

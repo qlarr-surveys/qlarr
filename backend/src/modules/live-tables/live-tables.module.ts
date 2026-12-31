@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { CalculationsModule } from '../calculations/calculations.module';
 import { DesignModule } from '../design/design.module';
 import { ApiKeyGuard } from './api-key.guard';
 import {
@@ -10,7 +9,7 @@ import {
 import { LiveTablesService } from './live-tables.service';
 
 @Module({
-  imports: [DesignModule, CalculationsModule],
+  imports: [DesignModule],
   controllers: [ApiKeysController, PublicApiController, SurveyWebhooksController],
   providers: [LiveTablesService, ApiKeyGuard],
   exports: [LiveTablesService],

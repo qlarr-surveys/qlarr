@@ -217,7 +217,7 @@ export const Header = ({ headerOptions }) => {
                         },
                       }}
                     >
-                      <span>API keys</span>
+                      <span>{t("profile.api_keys")}</span>
                       <VpnKeyIcon sx={{ color: "#16205b", width: 25, height: 25 }} />
                     </Box>
                   )}

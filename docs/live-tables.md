@@ -6,7 +6,7 @@ One-way sync of the responses table using **pull + webhooks**: we expose an auth
 ## What we build
 1. **API keys** per organization: create and revoke.
 2. **Read API**: list surveys, the survey's fields (column labels), submitted responses (pages, plus "submitted since"), and "deleted since". See Response format.
-3. **Webhook subscriptions**: subscribe/unsubscribe, and a signed POST on submit and on delete. Retries run on the existing jobs queue.
+3. **Webhook subscriptions**: subscribe/unsubscribe, and a signed POST on submit and on delete. Delivery is in-process with retries for about 30 seconds (1s, 5s, 25s), lost on restart. A receiver that misses one catches up from the API (`since`/`after`). Later: deliver through the jobs queue, so retries last longer and survive restarts.
 4. **Zapier app**: our API key as the login, and a "New response" trigger using REST hooks (Zapier subscribes a URL; we POST to it on submit).
 
 ## What it covers
@@ -38,24 +38,23 @@ Rollout: API + webhooks → private Zapier app → publish if there's demand.
 
 ## Response format
 Two endpoints, two kinds of label:
-- **Responses** (`GET /surveys/:id/responses`, and the same payload in webhooks) carry the answers and calculated values, with answer labels in `text`.
-- **Fields** (`GET /surveys/:id/fields`) carry the column labels: the text-values export's header per code, as `[{code, label, type}]` (calculations have type null). Used once at setup, for Zapier's mapping screen or Databricks column names and views. It replaces a full design endpoint and doesn't expose survey logic.
+- **Responses** (`GET /surveys/:id/responses`, and the same payload in webhooks) carry the answers, with answer labels in `text`.
+- **Fields** (`GET /surveys/:id/fields`) carry the column labels: the text-values export's header per code, as `[{code, label, type}]`. Used once at setup, for Zapier's mapping screen or Databricks column names and views. It replaces a full design endpoint and doesn't expose survey logic.
 
 ```json
 // responses
 { "id": "…", "index": 12, "startDate": "…", "submitDate": "…", "receivedAt": "…",
   "lang": "en", "disqualified": false,
-  "values": { "Q1.value": "A2", "Q2.value": ["A1", "A3"], "Q2.order": 3, "score": 8 },
-  "text":   { "Q1.value": "Very satisfied", "Q2.value": "Red, Blue", "score": "8" } }
+  "values": { "Q1.value": "A2", "Q2.value": ["A1", "A3"], "Q2.order": 3 },
+  "text":   { "Q1.value": "Very satisfied", "Q2.value": "Red, Blue" } }
 // fields
 [ { "code": "Q1.value", "label": "Q1 How satisfied are you?", "type": "enum" },
-  { "code": "Q2.value", "label": "Q2 Favourite colours", "type": "list" },
-  { "code": "score", "label": "Score", "type": null } ]
+  { "code": "Q2.value", "label": "Q2 Favourite colours", "type": "list" } ]
 ```
 
-Each response is sent as metadata (id, index, start/submit/received dates, language, disqualified) plus two maps keyed by **code** (`Q1.value`, or a calculation's code). Both are the export's own rows (one shared builder), so the API and a downloaded export always agree:
-- `values`: the "DB values" export: every schema column (`.value`, `.order`, …) as stored, then the calculations.
-- `text`: the "text values" export: the `.value` answers as readable text ("Very satisfied") in the survey's default language, then the calculations.
+Each response is sent as metadata (id, index, start/submit/received dates, language, disqualified) plus two maps keyed by **code** (`Q1.value`). Both are the export's own rows (one shared builder), so the API and a downloaded export always agree:
+- `values`: the "DB values" export: every schema column (`.value`, `.order`, …) as stored.
+- `text`: the "text values" export: the `.value` answers as readable text ("Very satisfied") in the survey's default language.
 
 Both maps are JSON objects with one level of keys, so Zapier, Make and n8n expose each key as its own mappable field.
 - `values` is lossless: values stay as stored, including arrays (multi-choice) and objects (file uploads).
@@ -65,9 +64,11 @@ Keys are always codes, never labels. Labels change when a question is reworded (
 
 Labels are fixed at the time of sending, so if a question is reworded later, earlier rows keep the old text.
 
+Calculated fields are left out: Compute fills them in later, and editing the calculations recomputes them, so they don't fit rows sent once at submit. Later, if needed: a `response.updated` event after Compute, and a "changed since" pull.
+
 ## Events
 Completed responses can't be edited, so each row is written once.
-- **Submitted**: webhook event, and the row appears in the API's "submitted since" list. "Since" is by `receivedAt`, when the server saw the submit, not `submitDate`: an offline response keeps the device's submit date, which can be days before its upload, and would slip behind a pull client's cursor. To resume, a client passes its last row's `receivedAt` as `since` and its `id` as `after`, so rows sharing one `receivedAt` are paged through, not repeated.
+- **Submitted**: webhook event, and the row appears in the API's "submitted since" list. "Since" is by `receivedAt`, when the server saw the submit, not `submitDate`: an offline response keeps the device's submit date, which can be days before its upload, and would slip behind a pull client's cursor. To resume, a client passes its last row's `receivedAt` as `since` and its `id` as `after`, so rows sharing one `receivedAt` are paged through, not repeated. `since` is ISO 8601; its offset is applied, and a time without one is read as UTC.
 - **Deleted**: webhook event, and we keep a record of deleted response ids so pull clients can fetch "deleted since" and remove those rows on their side.
 
 ## Cloud (multi-tenant) notes

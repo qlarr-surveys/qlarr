@@ -98,6 +98,8 @@
     "navigation_hint": "Hoe respondenten door de enquête gaan.",
     "quotas_hint": "Beperk hoeveel reacties de enquête, of elke groep respondenten, kan verzamelen.",
     "export_hint": "Download de enquêtedefinitie om er een back-up van te maken of om deze elders te importeren.",
+    "webhooks": "Webhooks",
+    "webhooks_hint": "Stuur elke ingediende of verwijderde respons naar een URL (Make, n8n, je eigen endpoint).",
     "badge_action": "Actie",
     "badge_off": "Uit",
     "about_setting": "Over {{name}}",
@@ -300,6 +302,7 @@
     "save": "Opslaan",
     "title": "Profiel",
     "manage_users": "Gebruikers Beheren",
+    "api_keys": "API-sleutels",
     "logout": "Uitloggen",
     "section_personal": "Persoonlijk"
   },
@@ -934,5 +937,41 @@
     "message_set": "Eigen bericht ingesteld",
     "message_not_set": "Niet ingesteld: respondenten zien de normale eindpagina",
     "edit_message": "Bewerken in designer"
+  },
+  "webhooks": {
+    "event_submitted": "Ingediend",
+    "event_deleted": "Verwijderd",
+    "added_by_key": "toegevoegd door API-sleutel \"{{name}}\"",
+    "added_in_settings": "toegevoegd in instellingen",
+    "remove": "Webhook verwijderen",
+    "add_label": "Webhook toevoegen",
+    "add": "Toevoegen",
+    "secret": "Ondertekeningsgeheim (wordt één keer getoond). Controleer hiermee de header <code>X-Qlarr-Signature</code>:",
+    "copy_secret": "Geheim kopiëren"
+  },
+  "api_keys": {
+    "title": "API-sleutels",
+    "description": "Sleutels geven leestoegang tot responsen via de openbare API (Zapier, Make, n8n, Databricks, scripts).",
+    "create_key": "Sleutel aanmaken",
+    "name": "Naam",
+    "key": "Sleutel",
+    "surveys": "Enquêtes",
+    "created": "Aangemaakt",
+    "last_used": "Laatst gebruikt",
+    "empty": "Nog geen API-sleutels.",
+    "all_surveys": "Alle enquêtes",
+    "only_these": "Alleen deze enquêtes",
+    "choose_surveys": "Kies enquêtes",
+    "revoke": "Intrekken",
+    "create_title": "API-sleutel aanmaken",
+    "name_placeholder": "bijv. Zapier",
+    "cancel": "Annuleren",
+    "create": "Aanmaken",
+    "new_key_title": "Je nieuwe API-sleutel",
+    "copy_warning": "Kopieer hem nu. Hij wordt niet opnieuw getoond.",
+    "copy": "Kopiëren",
+    "done": "Klaar",
+    "revoke_title": "API-sleutel intrekken",
+    "revoke_description": "\"{{name}}\" intrekken? Alles wat hem gebruikt werkt niet meer, en de webhooks ervan worden verwijderd."
   }
 }

@@ -2,7 +2,6 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { createHash, createHmac, randomBytes, randomUUID } from 'crypto';
 import { DbContext } from '../../database/db-context';
 import { EngineService } from '../../engine/engine.service';
-import { CalculationsRepository } from '../calculations/calculations.repository';
 import { DesignService } from '../design/design.service';
 import { ExportColumn, ExportTableRow, exportTable } from '../responses/export-table';
 import { dataTypeName, valueDataTypes } from '../responses/value-labels';
@@ -16,7 +15,7 @@ interface Tables {
   text: ReturnType<typeof exportTable>;
 }
 
-type ResponseRow = ExportTableRow & { id: string };
+type ResponseRow = Omit<ExportTableRow, 'computations'> & { id: string };
 
 /** An authenticated API key; `surveyIds` null means every survey. */
 export interface ApiKey {
@@ -44,7 +43,6 @@ export class LiveTablesService {
     private readonly db: DbContext,
     private readonly design: DesignService,
     private readonly engine: EngineService,
-    private readonly calculations: CalculationsRepository,
   ) {}
 
   private query<T = any>(sql: string, params: unknown[] = []): Promise<T[]> {
@@ -124,24 +122,23 @@ export class LiveTablesService {
 
   /**
    * The columns of a text-values export: each `.value` field's code, its export
-   * header and type, then the calculations (type null).
+   * header and type.
    */
   async fields(surveyId: string) {
     const { dataTypes, text } = await this.tables(surveyId);
     return text.columns.map((c) => ({
       code: c.code,
       label: c.header,
-      type: c.code.endsWith('.value')
-        ? (dataTypeName(dataTypes[c.code.slice(0, -'.value'.length)]) ?? null)
-        : null,
+      type: dataTypeName(dataTypes[c.code.slice(0, -'.value'.length)]) ?? null,
     }));
   }
 
   private async tables(surveyId: string): Promise<Tables> {
     const processed = await this.design.getProcessedSurvey(surveyId, true);
-    const calculations = (await this.calculations.find(surveyId))?.calculations ?? [];
+    // No calculations: they're computed later and can change, so they don't fit
+    // rows sent once at submit.
     const table = (textValues: boolean) =>
-      exportTable(this.engine, processed.output, calculations, {
+      exportTable(this.engine, processed.output, [], {
         textValues,
         textHeaders: textValues,
       });
@@ -159,8 +156,8 @@ export class LiveTablesService {
   private present(rows: ResponseRow[], t: Tables) {
     const byCode = (columns: ExportColumn[], cells: unknown[], map = (v: unknown) => v) =>
       Object.fromEntries(columns.map((c, i) => [c.code, map(cells[i])]));
-    return rows.map(({ values, computations, ...meta }) => {
-      const row = { values, computations, submitDate: meta.submitDate };
+    return rows.map(({ values, ...meta }) => {
+      const row = { values, computations: null, submitDate: meta.submitDate };
       return {
         ...meta,
         disqualified: values['Survey.disqualified'] ?? false,
@@ -220,8 +217,7 @@ export class LiveTablesService {
             to_char(${t}.start_date, ${ISO}) AS "startDate",
             to_char(${t}.submit_date, ${ISO}) AS "submitDate",
             to_char(${t}.received_at, ${ISO}) AS "receivedAt",
-            ${t}.lang, COALESCE(${t}."values", '{}'::jsonb) AS "values",
-            ${t}.computations`;
+            ${t}.lang, COALESCE(${t}."values", '{}'::jsonb) AS "values"`;
   }
 
   private async assertSurvey(surveyId: string): Promise<void> {

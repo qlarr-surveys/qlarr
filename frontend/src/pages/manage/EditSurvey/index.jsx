@@ -106,9 +106,8 @@ function EditSurvey({ onPublish }) {
     },
     {
       id: "webhooks",
-      // Throwaway prototype: English-only.
-      title: "Webhooks",
-      hint: "Send each submitted or deleted response to a URL (Make, n8n, your own endpoint).",
+      title: t("edit_survey.webhooks"),
+      hint: t("edit_survey.webhooks_hint"),
       content: <SurveyWebhooks />,
     },
     {

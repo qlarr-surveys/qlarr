@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DeepPartial, Repository } from 'typeorm';
+import { returnedRows } from '../../common/returned-rows';
 import { UUID_RE } from '../../common/validation';
 import { DbContext } from '../../database/db-context';
 import { SurveyResponseEntity } from '../run/survey-response.entity';
@@ -108,11 +109,16 @@ export class ResponseRepository {
     return this.repo.save(this.repo.create(response));
   }
 
-  /** Delete a response by id. */
-  async deleteById(responseId: string): Promise<void> {
-    await this.db.manager.query(`DELETE FROM responses WHERE id = $1`, [
-      responseId,
-    ]);
+  /** Delete a response by id; true if the public API listed it (submitted, not a preview). */
+  async deleteById(responseId: string): Promise<boolean> {
+    const [row] = returnedRows<{ listed: boolean }>(
+      await this.db.manager.query(
+        `DELETE FROM responses WHERE id = $1
+         RETURNING preview = false AND received_at IS NOT NULL AS listed`,
+        [responseId],
+      ),
+    );
+    return row?.listed ?? false;
   }
 
   /** Non-preview responses in the index range [from,to], optional completeness. */
