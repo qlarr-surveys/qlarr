@@ -94,6 +94,16 @@ export class DesignNotAvailableException extends SurveyException {
   }
 }
 
+export class SurveyFromNewerVersionException extends SurveyException {
+  constructor() {
+    super(
+      'The survey was exported from a newer Qlarr version',
+      'SurveyFromNewerVersionException',
+      HttpStatus.BAD_REQUEST,
+    );
+  }
+}
+
 /**
  * An uploaded autocomplete file that isn't a non-empty JSON array of strings.
  * Renders a null message with the class name as `error`, at 400.

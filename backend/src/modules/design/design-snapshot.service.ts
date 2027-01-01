@@ -25,6 +25,7 @@ export function snapshotDue(opts: { lastAt: number | null; now: number }): boole
 export interface SnapshotInput {
   surveyId: string;
   survey: Record<string, unknown>;
+  webVersion: number;
   savedAt: string;
   userId?: string | null;
 }
@@ -51,13 +52,14 @@ export class DesignSnapshotService {
   async create(input: SnapshotInput, manager: EntityManager = this.db.manager): Promise<void> {
     await manager.query(
       `INSERT INTO design_snapshots
-         (id, survey_id, saved_at, created_by, data)
-       VALUES ($1, $2, $3, $4, $5)`,
+         (id, survey_id, saved_at, created_by, web_version, data)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
       [
         randomUUID(),
         input.surveyId,
         input.savedAt,
         input.userId ?? null,
+        input.webVersion,
         JSON.stringify(input.survey),
       ],
     );
@@ -113,14 +115,17 @@ export class DesignSnapshotService {
     }));
   }
 
-  async load(surveyId: string, id: string): Promise<Record<string, unknown> | null> {
+  async load(
+    surveyId: string,
+    id: string,
+  ): Promise<{ survey: Record<string, unknown>; webVersion: number } | null> {
     const row = await this.repo()
       .createQueryBuilder('s')
       .addSelect('s.data')
       .where('s.id = :id AND s.survey_id = :surveyId', { id, surveyId })
       .getOne();
     if (!row) return null;
-    return JSON.parse(row.data);
+    return { survey: JSON.parse(row.data), webVersion: row.webVersion };
   }
 
   /**

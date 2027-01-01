@@ -260,6 +260,7 @@
   "ok": "OK",
   "processed_errors": {
     "invalid_file_for_survey_export": "Este archivo ZIP no contiene una Encuesta Qlarr válida. Por favor verifica que hayas exportado la encuesta correctamente.",
+    "survey_from_newer_version": "Esta encuesta se exportó desde una versión más reciente de Qlarr. Actualiza este servidor para importarla.",
     "backend_down": "El Servidor no es Alcanzable... Por favor Intenta de nuevo más tarde",
     "duplicate_email": "La dirección de correo electrónico ya está registrada.",
     "duplicate_survey_name": "Nombre de Encuesta Duplicado",

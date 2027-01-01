@@ -287,7 +287,11 @@ describe('Survey design (get + set)', () => {
       ]);
       expect(res.body.validationJsonOutput).toBeDefined();
       expect(res.body.canRun).toBe(true);
-      expect(res.body.publishInfo).toMatchObject({ version: 1, subVersion: 1, webVersion: 1 });
+      expect(res.body.publishInfo).toEqual({
+        version: 1,
+        subVersion: 1,
+        lastModified: expect.any(String),
+      });
     });
 
     it('leaves the design out when the client web version is too old', async () => {
@@ -299,7 +303,7 @@ describe('Survey design (get + set)', () => {
       expect(res.body.canRun).toBe(false);
       expect(res.body.validationJsonOutput).toBeUndefined();
       expect(res.body.files).toEqual([]);
-      expect(res.body.publishInfo).toMatchObject({ version: 1, subVersion: 1, webVersion: 1 });
+      expect(res.body.publishInfo).toEqual({ version: 0, subVersion: 0, lastModified: '2024-01-01 00:00:00' });
     });
 
     it('500 when the survey has no published version', () =>

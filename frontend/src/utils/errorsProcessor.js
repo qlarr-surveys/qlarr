@@ -22,6 +22,10 @@ export const PROCESSED_ERRORS = {
     name: "invalid_file_for_survey_export",
     handleGlobally: false,
   },
+  SURVEY_FROM_NEWER_VERSION: {
+    name: "survey_from_newer_version",
+    handleGlobally: false,
+  },
   DUPLICATE_EMAIL: { name: "duplicate_email", handleGlobally: false },
   AUTOCOMPLETE_MALFORMED_INPUT: {
     name: "autocomplete_malformed_input",
@@ -146,6 +150,8 @@ export const processError = (e) => {
         return PROCESSED_ERRORS.DUPLICATE_EMAIL;
       case "DesignNotAvailableException":
         return PROCESSED_ERRORS.DESIGN_NOT_AVAILABLE_EXCEPTION;
+      case "SurveyFromNewerVersionException":
+        return PROCESSED_ERRORS.SURVEY_FROM_NEWER_VERSION;
       case "ComponentDeleted":
       case "ComponentDeletedException":
         return PROCESSED_ERRORS.COMPONENT_DELETED;

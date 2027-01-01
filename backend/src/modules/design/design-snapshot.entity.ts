@@ -17,6 +17,10 @@ export class DesignSnapshotEntity {
   @Column({ name: 'created_by', type: 'uuid', nullable: true })
   createdBy: string | null;
 
+  /** The web version the snapshotted design was saved with (`WEB_VERSION`). */
+  @Column({ name: 'web_version', type: 'int', default: 1 })
+  webVersion: number;
+
   @Column({ type: 'text', select: false })
   data: string;
 }

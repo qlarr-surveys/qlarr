@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { WEB_VERSION } from '@qlarr/design-core';
 import { randomUUID } from 'node:crypto';
 import { nowUtcString } from '../../common/datetime';
 import { isUuid } from '../../common/validation';
@@ -37,6 +38,7 @@ import {
   InvalidSurveyDates,
   InvalidSurveyName,
   SurveyDefNotAvailableException,
+  SurveyFromNewerVersionException,
   SurveyIsActiveException,
   SurveyIsClosedException,
   SurveyIsNotActiveException,
@@ -199,6 +201,10 @@ export class SurveysService {
     if (imported.surveyJson == null) throw new SurveyDefNotAvailableException();
     if (imported.designFile == null) throw new DesignNotAvailableException();
     const exported = JSON.parse(imported.surveyJson) as ExportedSimpleSurvey;
+    // This server can't migrate a design down, nor run one newer than itself.
+    if ((exported.survey.latestVersion.webVersion ?? 1) > WEB_VERSION) {
+      throw new SurveyFromNewerVersionException();
+    }
     const dto = await this.saveSurveyData(exported.survey);
     try {
       await this.files.uploadImportedSurvey(

@@ -308,6 +308,7 @@
     "expired_confirmation_token": "Abgelaufenes Bestätigungstoken, bitte erneut registrieren",
     "expired_reset_token": "Abgelaufenes Bestätigungstoken, bitte klicken Sie noch einmal auf Passwort vergessen",
     "invalid_file_for_survey_export": "Diese ZIP-Datei enthält keine gültige Qlarr-Umfrage. Bitte überprüfen Sie, ob Sie die Umfrage korrekt exportiert haben.",
+    "survey_from_newer_version": "Diese Umfrage wurde aus einer neueren Qlarr-Version exportiert. Aktualisieren Sie diesen Server, um sie zu importieren.",
     "invalid_survey_dates": "Startdatum muss vor Enddatum liegen",
     "network_err": "Dieser Browser ist offline",
     "survey_closed": "Diese Umfrage ist geschlossen und kann nicht bearbeitet werden",

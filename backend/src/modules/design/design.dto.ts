@@ -30,8 +30,6 @@ export class PublishInfo {
   @IsNumber() subVersion: number;
   /** "yyyy-MM-dd HH:mm:ss" wall clock the client last synced. */
   @IsString() @IsNotEmpty() lastModified: string;
-  /** In a response: the web version the published design was saved with. */
-  @IsOptional() @IsInt() webVersion?: number;
 }
 
 /** The offlineDesignDiff request: the client's publish marker plus its own web version. */

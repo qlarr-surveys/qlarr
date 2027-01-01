@@ -260,6 +260,7 @@
   "ok": "OK",
   "processed_errors": {
     "invalid_file_for_survey_export": "Dit ZIP bestand bevat geen geldige Qlarr Enquête. Controleer of je de enquête correct hebt geëxporteerd.",
+    "survey_from_newer_version": "Deze enquête is geëxporteerd vanuit een nieuwere versie van Qlarr. Werk deze server bij om haar te importeren.",
     "backend_down": "Backend is Onbereikbaar... Probeer het later opnieuw",
     "duplicate_email": "E-mailadres is al geregistreerd.",
     "duplicate_survey_name": "Dubbele Enquête Naam",

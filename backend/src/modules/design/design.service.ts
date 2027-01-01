@@ -5,6 +5,7 @@ import {
   canRun,
   changeContent,
   dedupeLanguages,
+  designChanges,
   migrateDesign,
   needsMigration,
 } from '@qlarr/design-core';
@@ -129,9 +130,7 @@ export class DesignService {
     userId: string | null = null,
   ): Promise<DesignDto> {
     const { survey, latest } = await this.editableDraft(surveyId, version, subVersion);
-    const target = await this.snapshots.load(surveyId, snapshotId);
-    if (!target) throw new SnapshotNotFoundException();
-    const output = await this.engine.validate(JSON.stringify(target));
+    const output = await this.loadSnapshot(surveyId, snapshotId);
     return this.saveDraft(survey, latest, output, null, userId, (tx) =>
       this.snapshots.deleteFrom(surveyId, snapshotId, tx),
     );
@@ -142,9 +141,7 @@ export class DesignService {
     surveyId: string,
     snapshotId: string,
   ): Promise<{ designerInput: DesignDto['designerInput'] }> {
-    const target = await this.snapshots.load(surveyId, snapshotId);
-    if (!target) throw new SnapshotNotFoundException();
-    const output = await this.engine.validate(JSON.stringify(target));
+    const output = await this.loadSnapshot(surveyId, snapshotId);
     return { designerInput: this.engine.toDesignerInput(output) };
   }
 
@@ -230,6 +227,7 @@ export class DesignService {
     return {
       surveyId: survey.id,
       survey: before.survey,
+      webVersion: latest.webVersion,
       savedAt: latest.lastModified,
       userId: latest.lastModifiedBy,
     };
@@ -288,7 +286,7 @@ export class DesignService {
 
   /**
    * A version's design, migrated first if it was saved with an older web
-   * version. A migrated design is re-validated and saved back under a new
+   * version. A migrated design is re-processed and saved back under a new
    * sub-version, so offline clients pick it up; the returned row is current.
    */
   private async loadVersion(
@@ -299,9 +297,7 @@ export class DesignService {
     const output = JSON.parse(json) as ValidationJsonOutput;
     if (!needsMigration(row.webVersion)) return { version: row, output };
 
-    const migrated = await this.engine.validate(
-      JSON.stringify(migrateDesign(output.survey, row.webVersion)),
-    );
+    const migrated = await this.migrate(output, row.webVersion);
     await this.files.uploadText(
       surveyId,
       SurveyFolder.Design,
@@ -317,6 +313,27 @@ export class DesignService {
       lastModified: nowUtcString(),
     });
     return { version, output: migrated };
+  }
+
+  /**
+   * A validated design saved with web version `from`, migrated like an editor
+   * save: the flat survey json, changed in place, and its changes applied onto it.
+   */
+  private async migrate(
+    output: ValidationJsonOutput,
+    from: number,
+  ): Promise<ValidationJsonOutput> {
+    const state = buildDesignState({}, { designerInput: this.engine.toDesignerInput(output) });
+    migrateDesign(state, from);
+    return this.engine.process(designChanges(state, state.latest), output.survey);
+  }
+
+  /** A snapshot's design, validated and migrated if it was saved with an older web version. */
+  private async loadSnapshot(surveyId: string, snapshotId: string): Promise<ValidationJsonOutput> {
+    const target = await this.snapshots.load(surveyId, snapshotId);
+    if (!target) throw new SnapshotNotFoundException();
+    const output = await this.engine.validate(JSON.stringify(target.survey));
+    return needsMigration(target.webVersion) ? this.migrate(output, target.webVersion) : output;
   }
 
   /** The survey's texts as CSV, one column per survey language. */
@@ -515,11 +532,10 @@ export class DesignService {
       version: published.version,
       subVersion: published.subVersion,
       lastModified: published.lastModified ?? '',
-      webVersion: published.webVersion,
     };
 
     if (!canRun(published.webVersion, clientWebVersion)) {
-      return { files: [], publishInfo: latestInfo, canRun: false };
+      return { files: [], publishInfo, canRun: false };
     }
     if (
       published.version === publishInfo.version &&

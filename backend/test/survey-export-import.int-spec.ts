@@ -52,4 +52,28 @@ describe('Survey export → import round trip', () => {
     expect(imported.body.id).not.toBe(created.body.id);
     expect(imported.body).toMatchObject({ name: 'Round Trip(1)', status: 'draft' });
   });
+
+  it('rejects an export from a newer web version', async () => {
+    const created = await request(server())
+      .post('/survey/create')
+      .set('Authorization', BEARER)
+      .send({ name: 'From The Future' })
+      .expect(200);
+    await ctx.root.query(`UPDATE versions SET web_version = 999 WHERE survey_id = $1`, [
+      created.body.id,
+    ]);
+
+    const exported = await request(server())
+      .get(`/survey/${created.body.id}/export`)
+      .set('Authorization', BEARER)
+      .responseType('blob')
+      .expect(200);
+
+    const res = await request(server())
+      .post('/survey/import')
+      .set('Authorization', BEARER)
+      .attach('file', exported.body as Buffer, 'survey.zip')
+      .expect(400);
+    expect(res.body.error).toBe('SurveyFromNewerVersionException');
+  });
 });

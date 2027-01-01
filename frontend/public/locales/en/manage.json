@@ -260,6 +260,7 @@
   "error_title": "Error",
   "processed_errors": {
     "invalid_file_for_survey_export": "This ZIP file doesn't contain a valid Qlarr Survey. Please check that you exported the survey correctly.",
+    "survey_from_newer_version": "This survey was exported from a newer version of Qlarr. Update this server to import it.",
     "backend_down": "Backend is Unreachable... Please Try again later",
     "duplicate_email": "Email address is already registered.",
     "autocomplete_malformed_input": "Malformed Input: File must be a JSON array containing only strings",

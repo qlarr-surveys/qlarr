@@ -38,7 +38,8 @@ export const ImportSurvey = ({ open, onResult }) => {
       .catch((processedError) => {
         if (
           processedError.name ===
-          PROCESSED_ERRORS.DESIGN_NOT_AVAILABLE_EXCEPTION.name
+            PROCESSED_ERRORS.DESIGN_NOT_AVAILABLE_EXCEPTION.name ||
+          processedError.name === PROCESSED_ERRORS.SURVEY_FROM_NEWER_VERSION.name
         ) {
           setError(t(`processed_errors.${processedError.name}`));
         }

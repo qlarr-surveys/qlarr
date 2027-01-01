@@ -14,27 +14,22 @@ const OLDEST_RUNNER: Record<number, number> = {
 };
 
 /**
- * Upgrades a saved design's survey JSON from version `n - 1` to `n`. The
- * backend re-validates through the engine after migrating, so changes that the
- * engine derives (generated instructions, the script) need no migration here.
+ * Upgrades a saved design's flat survey json from version `n - 1` to `n`, in
+ * place, like the editor's mutations. The backend saves the result through the
+ * engine, so changes that the engine derives (the script) need no migration.
  */
-const MIGRATIONS: Record<number, (survey: Record<string, unknown>) => Record<string, unknown>> = {};
+const MIGRATIONS: Record<number, (state: Record<string, unknown>) => void> = {};
 
 /** Whether a design saved with `from` needs migrating to the current version. */
 export function needsMigration(from: number): boolean {
   return from < WEB_VERSION;
 }
 
-/** Applies every migration after `from`, in order. */
-export function migrateDesign(
-  survey: Record<string, unknown>,
-  from: number,
-): Record<string, unknown> {
-  let migrated = survey;
+/** Applies every migration after `from` to the flat survey json, in order. */
+export function migrateDesign(state: Record<string, unknown>, from: number): void {
   for (let v = from + 1; v <= WEB_VERSION; v++) {
-    migrated = MIGRATIONS[v]?.(migrated) ?? migrated;
+    MIGRATIONS[v]?.(state);
   }
-  return migrated;
 }
 
 /** Whether a client on `clientVersion` can run a design saved with `designVersion`. */
