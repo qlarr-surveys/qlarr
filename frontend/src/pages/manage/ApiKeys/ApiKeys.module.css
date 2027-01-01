@@ -1,0 +1,30 @@
+.mainContainer {
+  margin: auto;
+  box-sizing: border-box;
+  max-width: 832px;
+  padding: 30px 16px;
+  height: calc(100dvh - 64px);
+  overflow: auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.prefix {
+  font-family: monospace;
+}
+
+.keyBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f4f6f8;
+  word-break: break-all;
+}

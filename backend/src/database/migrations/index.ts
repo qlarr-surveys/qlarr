@@ -5,7 +5,8 @@ import { DesignSnapshots0000000000004 } from './4-DesignSnapshots';
 import { DropCalculationJobs0000000000005 } from './5-DropCalculationJobs';
 import { Jobs0000000000006 } from './6-Jobs';
 import { JobFailures0000000000007 } from './7-JobFailures';
-import { WebVersion0000000000008 } from './8-WebVersion';
+import { LiveTables0000000000008 } from './8-LiveTables';
+import { WebVersion0000000000009 } from './9-WebVersion';
 
 /** Migrations applied to the database, in order. */
 export const MIGRATIONS = [
@@ -16,5 +17,6 @@ export const MIGRATIONS = [
   DropCalculationJobs0000000000005,
   Jobs0000000000006,
   JobFailures0000000000007,
-  WebVersion0000000000008,
+  LiveTables0000000000008,
+  WebVersion0000000000009,
 ];

@@ -5,6 +5,7 @@ import collectDataIcon from "~/assets/icons/collect-data.svg";
 import trustResponseIcon from "~/assets/icons/trust-every-respons.svg";
 import ownResultIcon from "~/assets/icons/own-every-result.svg";
 import { useTranslation } from "react-i18next";
+import CustomTooltip from "~/components/common/Tooltip/Tooltip";
 import { NAMESPACES } from "~/hooks/useNamespaceLoader";
 import TokenService from "~/services/TokenService";
 import styles from "./DashboardEmptyState.module.css";
@@ -56,24 +57,34 @@ function DashboardEmptyState({
             justifyContent="center"
             sx={{ mt: 3 }}
           >
-            <Button
-              variant="contained"
-              color="primary"
-              startIcon={<Add />}
-              onClick={onCreateSurvey}
-              sx={actionButtonSx}
+            <CustomTooltip
+              title={t("tooltips.create_new_survey")}
+              showIcon={false}
             >
-              {t("empty_state.create_survey_btn")}
-            </Button>
-            <Button
-              variant="outlined"
-              color="primary"
-              startIcon={<UploadFileOutlined />}
-              onClick={onImportTemplate}
-              sx={actionButtonSx}
+              <Button
+                variant="contained"
+                color="primary"
+                startIcon={<Add />}
+                onClick={onCreateSurvey}
+                sx={actionButtonSx}
+              >
+                {t("empty_state.create_survey_btn")}
+              </Button>
+            </CustomTooltip>
+            <CustomTooltip
+              title={t("tooltips.import_survey")}
+              showIcon={false}
             >
-              {t("empty_state.import_template")}
-            </Button>
+              <Button
+                variant="outlined"
+                color="primary"
+                startIcon={<UploadFileOutlined />}
+                onClick={onImportTemplate}
+                sx={actionButtonSx}
+              >
+                {t("empty_state.import_template")}
+              </Button>
+            </CustomTooltip>
             {children}
           </Stack>
         )}
