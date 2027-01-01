@@ -17,6 +17,9 @@ const OLDEST_RUNNER: Record<number, number> = {
  * Upgrades a saved design's flat survey json from version `n - 1` to `n`, in
  * place, like the editor's mutations. The backend saves the result through the
  * engine, so changes that the engine derives (the script) need no migration.
+ * Each must be idempotent: concurrent loads can re-run it on a migrated design.
+ * Each must leave the response schema unchanged: stored responses depend on it,
+ * and the backend refuses a migration that changes it.
  */
 const MIGRATIONS: Record<number, (state: Record<string, unknown>) => void> = {};
 

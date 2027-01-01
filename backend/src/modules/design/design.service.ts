@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import {
   WEB_VERSION,
   buildDesignState,
@@ -82,6 +82,8 @@ export interface ProcessedSurvey {
  */
 @Injectable()
 export class DesignService {
+  private readonly logger = new Logger(DesignService.name);
+
   constructor(
     private readonly db: DbContext,
     private readonly versions: VersionRepository,
@@ -288,6 +290,8 @@ export class DesignService {
    * A version's design, migrated first if it was saved with an older web
    * version. A migrated design is re-processed and saved back under a new
    * sub-version, so offline clients pick it up; the returned row is current.
+   * A migration that changes the response schema is refused and the design
+   * served as saved, since stored responses depend on it.
    */
   private async loadVersion(
     surveyId: string,
@@ -298,6 +302,12 @@ export class DesignService {
     if (!needsMigration(row.webVersion)) return { version: row, output };
 
     const migrated = await this.migrate(output, row.webVersion);
+    if (!sameJson(output.schema, migrated.schema)) {
+      this.logger.error(
+        `Migrating survey ${surveyId} v${row.version} from web version ${row.webVersion} changed its response schema; serving it unmigrated`,
+      );
+      return { version: row, output };
+    }
     await this.files.uploadText(
       surveyId,
       SurveyFolder.Design,
@@ -527,7 +537,13 @@ export class DesignService {
 
     const publishedRow = await this.versions.findLatestPublished(surveyId);
     if (!publishedRow) throw new NoPublishedVersionException();
-    const { version: published, output } = await this.loadVersion(surveyId, publishedRow);
+    // Only a design that needs migrating is loaded up front (it gets a new
+    // sub-version); an up-to-date client is answered from the row alone.
+    let published = publishedRow;
+    let output: ValidationJsonOutput | undefined;
+    if (needsMigration(publishedRow.webVersion)) {
+      ({ version: published, output } = await this.loadVersion(surveyId, publishedRow));
+    }
     const latestInfo: PublishInfo = {
       version: published.version,
       subVersion: published.subVersion,
@@ -544,6 +560,7 @@ export class DesignService {
       return { files: [], publishInfo, canRun: true };
     }
 
+    output ??= (await this.loadVersion(surveyId, published)).output;
     const files = await this.files.surveyResourcesFiles(
       surveyId,
       this.engine.resources(output),
@@ -653,5 +670,9 @@ function isValid(output: ValidationJsonOutput): boolean {
 
 /** Structural equality of two component-index lists. */
 function sameComponentIndex(a: unknown[], b: unknown[]): boolean {
+  return sameJson(a, b);
+}
+
+function sameJson(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
