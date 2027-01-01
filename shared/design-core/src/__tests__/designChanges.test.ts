@@ -55,3 +55,38 @@ describe("designChanges", () => {
     expect(state.focus).toBeUndefined();
   });
 });
+
+describe("rolling back a failed save", () => {
+  const deepFreeze = (value) => {
+    if (value && typeof value === "object" && !Object.isFrozen(value)) {
+      Object.freeze(value);
+      Object.values(value).forEach(deepFreeze);
+    }
+    return value;
+  };
+
+  it("restores the last saved design from the store's frozen copy", () => {
+    const state = buildDesignState(
+      {},
+      {
+        designerInput: { state: structuredClone(sample), componentIndexList: [] },
+        versionDto: { surveyId: "S1", version: 1, subVersion: 1 },
+      },
+    );
+    const saved = structuredClone(state.latest);
+    const rollbackState = deepFreeze(state.latest);
+    state.Survey.customCss = "unsaved";
+
+    buildDesignState(state, {
+      designerInput: {
+        state: { ...rollbackState },
+        componentIndexList: state.componentIndex,
+      },
+      versionDto: state.versionDto,
+    });
+
+    expect(state.Survey.customCss).toBe(saved.Survey.customCss);
+    expect(state.latest).toEqual(saved);
+    expect(designChanges(state, state.latest)).toEqual({});
+  });
+});
